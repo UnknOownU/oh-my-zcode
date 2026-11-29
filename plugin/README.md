@@ -265,6 +265,8 @@ The plugin ships **five** MCP servers, declared in [`.zcode-plugin/plugin.json`]
 | `grep` | http (`https://mcp.grep.app`) | code search across public repositories, no binary needed |
 | `codegraph` | stdio (external Node package) | local code indexing; install its locked dependencies as described in [distribution](docs/distribution.md#optional-external-servers) |
 
+Measured 2026-11-29 on the built server, and read in the installed host bundle (`zcode.cjs` of 2026-11-22): the host attaches a `_meta` member to every `tools/call` it sends. The 3.0.0 `scope` server refused it: `get_scope` failed in live sessions with `-32602 Invalid tool parameters` (three calls in the session log of 2026-11-23), and `revoke`, refused the same way when the host's frame was sent to the built server, left an armed scope in place until its 60-minute expiry. Since 4.0.0 the server accepts `_meta` and ignores its content; every other member the specification does not define for `tools/call` parameters is still refused. `revoke` now answers `revoked: false` when there was no scope file to remove; 3.0.0 answered `revoked: true`.
+
 An unavailable external server is isolated: the bundled `scope` server and gates remain independent. Codegraph requires Node; the first-party runtime does not.
 
 ## Agents and models

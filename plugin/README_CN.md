@@ -208,6 +208,8 @@ builder 实现，reviewer 在新上下文中评审，verifier 执行决定性命
 | `grep` | HTTP（`https://mcp.grep.app`） | 公开仓库代码搜索 |
 | `codegraph` | stdio（外部 Node 包） | 本地代码索引，依赖安装见[分发指南](docs/distribution.md) |
 
+实测（2026-11-29，在构建出的服务器上；并在已安装的主机 bundle（2026-11-22 的 `zcode.cjs`）中读取）：主机会在发出的每个 `tools/call` 中附加 `_meta` 成员。3.0.0 的 `scope` 服务器拒绝该成员：`get_scope` 在真实会话中以 `-32602 Invalid tool parameters` 失败（2026-11-23 的会话日志中有三次调用），而 `revoke` 在向构建出的服务器发送主机帧时同样被拒绝，使已授权的范围一直保持到 60 分钟后过期。4.0.0 起，服务器接受 `_meta` 并忽略其内容；规范未为 `tools/call` 参数定义的其他任何成员仍被拒绝。`revoke` 现在在没有可删除的范围文件时回答 `revoked: false`；3.0.0 回答的是 `revoked: true`。
+
 可选 server 不可用时不会阻止内置 scope server 和四个门控运行。Codegraph 需要 Node；第一方 hooks 和 scope 运行时不依赖它。
 
 ## 角色和模型

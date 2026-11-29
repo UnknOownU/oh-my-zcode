@@ -25,6 +25,10 @@ struct ToolCall {
         reason = "An uninhabited value type admits only an empty JSON object"
     )]
     _arguments: BTreeMap<String, NoArgument>,
+    // The specification's optional request metadata: the host sends it on every
+    // tools/call. Accepted, never read.
+    #[serde(default, rename = "_meta")]
+    _meta: serde::de::IgnoredAny,
 }
 
 #[derive(Debug, Deserialize)]
@@ -118,10 +122,11 @@ fn get_scope(root: Option<&Path>) -> Result<ResultBody, McpError> {
 }
 
 fn revoke(root: Option<&Path>) -> Result<ResultBody, McpError> {
-    if let Some(root) = root {
-        scope::revoke(root)?;
-    }
-    text_result(&RevokeResult { revoked: true })
+    let revoked = match root {
+        Some(root) => scope::revoke(root)?,
+        None => false,
+    };
+    text_result(&RevokeResult { revoked })
 }
 
 fn text_result(value: &impl Serialize) -> Result<ResultBody, McpError> {

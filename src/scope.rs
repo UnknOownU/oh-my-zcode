@@ -16,6 +16,8 @@ use thiserror::Error;
 pub enum ScopeError {
     #[error("cannot read scope: {0}")]
     Io(#[from] io::Error),
+    #[error("cannot remove scope: {0}")]
+    Remove(io::Error),
 }
 
 #[derive(Debug, Deserialize)]
@@ -139,10 +141,14 @@ pub(crate) fn scope_path(root: &Path) -> PathBuf {
     root.join(".oh-my-zcode/security/active_scope.json")
 }
 
-pub(crate) fn revoke(root: &Path) -> Result<(), ScopeError> {
+/// Remove the scope file of the root. The answer says whether a file was removed.
+///
+/// # Errors
+/// Returns an I/O error when an existing scope file cannot be removed.
+pub(crate) fn revoke(root: &Path) -> Result<bool, ScopeError> {
     match fs::remove_file(scope_path(root)) {
-        Ok(()) => Ok(()),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
-        Err(error) => Err(error.into()),
+        Ok(()) => Ok(true),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(ScopeError::Remove(error)),
     }
 }
