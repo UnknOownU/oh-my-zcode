@@ -48,7 +48,7 @@ The archive has stable entry ordering, fixed timestamps, and explicit file permi
 
 The executable metadata check proves format, architecture, an entry point, and Linux static linkage. It cannot prove which libc produced a static binary; the locked CI build with its explicit Rust musl target provides that provenance. Runnable behavior is established separately by executing the exact extracted archive.
 
-Only plugin assets, the selected native binary or five universal binaries, and Codegraph's dependency manifests are packaged. The universal package additionally contains the explicitly allowed launcher. Local session evidence, development tools, `node_modules`, and unrelated JavaScript are not release assets. The English and Chinese READMEs ship together.
+Only plugin assets, the selected native binary or five universal binaries, and Codegraph's dependency manifests are packaged. The universal package additionally contains the explicitly allowed launcher. Local session evidence, development tools, `node_modules`, and unrelated JavaScript are not release assets. The repository tracks only Codegraph's `package.json` and `package-lock.json`: to run its MCP server from a local checkout of the plugin, bootstrap it once with `npm --prefix plugin/vendor/codegraph ci --omit=dev --no-audit --no-fund`. The English and Chinese READMEs ship together.
 
 ## Verification and CI
 
