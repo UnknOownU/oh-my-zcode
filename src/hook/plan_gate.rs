@@ -17,7 +17,9 @@ const OPEN_PLAN: &str =
     "a plan of this session is not PLAN READY, so no file outside .oh-my-zcode may be written";
 const NO_PATH: &str = "this tool call carries no file path, so the gate cannot read where the write lands; write the file with Write or Edit, whose calls carry the path";
 const EMPTY_PATH: &str = "the path is empty: the gate cannot say where the write lands";
+#[cfg(windows)]
 const ROOT_OR_DRIVE_RELATIVE: &str = "the gate cannot locate this path with certainty: a path with a root but no drive lands on the current drive of the writing process, and one with a drive but no root lands in the directory that process holds on that drive; the gate reads neither — write the path as an absolute path";
+#[cfg(windows)]
 const DOT_OR_SPACE: &str = "a component of the path ends in a dot or a space: Windows resolves it to another name and the gate cannot say where the write lands; write the name without it";
 const NO_DIRECTORY: &str =
     "no directory of this path exists, so the gate cannot say where the write lands";
@@ -184,17 +186,13 @@ fn block(
     )))
 }
 
-/// Where a `file_path` lands. A component that ends in a dot or a space, then a path the gate
-/// cannot locate, are refused outright; otherwise a relative path is joined to the working
-/// directory, the nearest ancestor that exists is canonicalized, and the components below it are
-/// joined to it — never assembled as text.
+/// Where a `file_path` lands. A form Windows resolves elsewhere is refused outright; otherwise a
+/// relative path is joined to the working directory, the nearest ancestor that exists is
+/// canonicalized, and the components below it are resolved onto it — never assembled as text.
 fn landing(file_path: &str, cwd: &Path, exempt: &Path) -> Landing {
     let path = Path::new(file_path);
-    if ends_in_dot_or_space(path) {
-        return Landing::Refused(DOT_OR_SPACE);
-    }
-    if root_or_drive_relative(path) {
-        return Landing::Refused(ROOT_OR_DRIVE_RELATIVE);
+    if let Some(clause) = windows_refusal(path) {
+        return Landing::Refused(clause);
     }
     let absolute = if path.is_absolute() {
         path.to_path_buf()
@@ -204,12 +202,18 @@ fn landing(file_path: &str, cwd: &Path, exempt: &Path) -> Landing {
     let Some((ancestor, below)) = nearest_existing(&absolute) else {
         return Landing::Refused(NO_DIRECTORY);
     };
-    // An empty tail adds a separator, and the target is the ancestor itself.
-    let target = if below.as_os_str().is_empty() {
-        ancestor
-    } else {
-        ancestor.join(&below)
-    };
+    // No component below the ancestor exists, so none is a link: `..` and `.` resolve by name, as
+    // the system resolves them once the directories are created. An empty tail is the ancestor.
+    let target = below.components().fold(ancestor, |mut target, component| {
+        match component {
+            Component::ParentDir => {
+                target.pop();
+            }
+            Component::CurDir => {}
+            part => target.push(part),
+        }
+        target
+    });
     if target.starts_with(exempt) {
         Landing::Inside
     } else {
@@ -217,6 +221,27 @@ fn landing(file_path: &str, cwd: &Path, exempt: &Path) -> Landing {
     }
 }
 
+/// The forms Windows resolves to another place than they read: a component that ends in a dot or
+/// a space (V), then a root without a drive or a drive without a root (P).
+#[cfg(windows)]
+fn windows_refusal(path: &Path) -> Option<&'static str> {
+    if ends_in_dot_or_space(path) {
+        Some(DOT_OR_SPACE)
+    } else if root_or_drive_relative(path) {
+        Some(ROOT_OR_DRIVE_RELATIVE)
+    } else {
+        None
+    }
+}
+
+/// A Unix path names its file exactly: a trailing dot or space is part of the name, and a path
+/// with a root is absolute, so no form is refused.
+#[cfg(not(windows))]
+fn windows_refusal(_path: &Path) -> Option<&'static str> {
+    None
+}
+
+#[cfg(windows)]
 fn ends_in_dot_or_space(path: &Path) -> bool {
     path.components().any(|component| match component {
         Component::Normal(name) => name
@@ -227,6 +252,7 @@ fn ends_in_dot_or_space(path: &Path) -> bool {
 }
 
 /// A path with a root but no drive (`\name`), or with a drive but no root (`C:name`).
+#[cfg(windows)]
 fn root_or_drive_relative(path: &Path) -> bool {
     let prefixed = matches!(path.components().next(), Some(Component::Prefix(_)));
     !path.is_absolute() && (path.has_root() || prefixed)

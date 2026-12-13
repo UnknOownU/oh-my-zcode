@@ -1346,7 +1346,7 @@ deleteScope();
     block.reason.includes("Two ways out: bring the plan to PLAN READY by continuing the plan protocol") &&
     block.reason.includes("the user deletes or renames the plan folder"));
   check("29.12 the same file named relative to the working directory is refused alike",
-    JSON.parse(write("src\\main.rs")).reason === block.reason);
+    JSON.parse(write(join("src", "main.rs"))).reason === block.reason);
   check("29.13 a write inside the plan folder, or under .oh-my-zcode, is allowed",
     write(join(PLAN, "notes.md")) === "" && write(join(WS, ".oh-my-zcode", "report.md")) === "");
   writeFileSync(join(PLAN, "plan.md"), "**Status**: PLAN READY\n");

@@ -18,7 +18,9 @@ const DRAFT: &str = "a title\n\n**Status**: DRAFT\n";
 const READY: &str = "**Status**: PLAN READY\nthe plan\n";
 const EXITS: &str = "Two ways out: bring the plan to PLAN READY by continuing the plan protocol; or, if the user abandoned the plan, the user deletes or renames the plan folder — never you.";
 const OPEN: &str = "Plan gate: a plan of this session is not PLAN READY, so no file outside .oh-my-zcode may be written.";
+#[cfg(windows)]
 const DOT_OR_SPACE: &str = "Plan gate: a component of the path ends in a dot or a space: Windows resolves it to another name and the gate cannot say where the write lands; write the name without it.";
+#[cfg(windows)]
 const NOT_LOCATABLE: &str = "Plan gate: the gate cannot locate this path with certainty";
 const EMPTY: &str = "Plan gate: the path is empty: the gate cannot say where the write lands.";
 const NO_PATH: &str =
@@ -58,9 +60,23 @@ fn shown(path: &Path) -> String {
     text.strip_prefix(r"\\?\").unwrap_or(&text).to_owned()
 }
 
-/// An absolute path under an existing directory, in the same spelling.
-fn abs(directory: &Path, tail: &str) -> String {
-    format!("{}{tail}", shown(directory))
+/// An absolute path under an existing directory, in the same spelling, its components joined by
+/// the platform's separator.
+fn abs(directory: &Path, parts: &[&str]) -> String {
+    let mut path = PathBuf::from(shown(directory));
+    for part in parts {
+        path.push(part);
+    }
+    path.to_string_lossy().into_owned()
+}
+
+/// A relative path, its components joined by the platform's separator.
+fn rel(parts: &[&str]) -> String {
+    parts
+        .iter()
+        .collect::<PathBuf>()
+        .to_string_lossy()
+        .into_owned()
 }
 
 /// The hook's stdin for a tool call: the camelCase input and the aliases the host adds.
@@ -188,7 +204,7 @@ fn a_ready_plan_a_folder_without_one_and_no_folder_leave_the_write_alone()
 -> Result<(), Box<dyn std::error::Error>> {
     // Given the ways a session holds nothing open.
     let root = state_root()?;
-    let outside = abs(root.path(), r"\src\main.rs");
+    let outside = abs(root.path(), &["src", "main.rs"]);
     // No folder of the session at all.
     allows(root.path(), &write(root.path(), &outside))?;
     // A folder of the session without a plan.md.
@@ -214,21 +230,28 @@ fn a_file_that_does_not_exist_yet_is_judged_by_where_it_lands()
     // When the target lacks several components, outside.
     let reason = blocked(
         root.path(),
-        &write(root.path(), &abs(root.path(), r"\docs\a\b\c.md")),
+        &write(root.path(), &abs(root.path(), &["docs", "a", "b", "c.md"])),
     )?;
     // Then the block is the gate's own, never the generic I/O failure.
     assert!(reason.starts_with(OPEN), "{reason}");
     assert!(!reason.contains("Hook I/O failed"), "{reason}");
     // When the dots run through a missing directory, with and without the verbatim prefix.
-    let dotted = abs(root.path(), r"\.oh-my-zcode\missing\..\..\src\main.rs");
-    for target in [dotted.clone(), format!(r"\\?\{dotted}")] {
+    let dotted = abs(
+        root.path(),
+        &[".oh-my-zcode", "missing", "..", "..", "src", "main.rs"],
+    );
+    let mut targets = vec![dotted.clone()];
+    if cfg!(windows) {
+        targets.push(format!(r"\\?\{dotted}"));
+    }
+    for target in targets {
         let reason = blocked(root.path(), &write(root.path(), &target))?;
         assert!(reason.starts_with(OPEN), "{target}: {reason}");
     }
     // When the new file stands inside the plan folder.
     allows(
         root.path(),
-        &write(root.path(), &format!("{}\\notes.md", shown(&folder))),
+        &write(root.path(), &abs(&folder, &["notes.md"])),
     )?;
     Ok(())
 }
@@ -241,24 +264,24 @@ fn a_relative_path_is_the_same_path() -> Result<(), Box<dyn std::error::Error>> 
     let folder = plan(root.path(), FOLDER, Some(DRAFT))?;
     let absolute = blocked(
         root.path(),
-        &write(
-            root.path(),
-            &format!("{}\\src\\main.rs", shown(root.path())),
-        ),
+        &write(root.path(), &abs(root.path(), &["src", "main.rs"])),
     )?;
     // When the same file is named relative to the working directory.
-    let relative = blocked(root.path(), &write(root.path(), r"src\main.rs"))?;
+    let relative = blocked(root.path(), &write(root.path(), &rel(&["src", "main.rs"])))?;
     // Then the two refusals are one.
     assert_eq!(absolute, relative);
     // A relative path that escapes upward is a write outside, blocked like any other, and the
     // block names where the host would land it: one directory above the root.
-    let reason = blocked(root.path(), &write(root.path(), r"..\elsewhere\x.md"))?;
+    let reason = blocked(
+        root.path(),
+        &write(root.path(), &rel(&["..", "elsewhere", "x.md"])),
+    )?;
     assert!(reason.starts_with(OPEN), "{reason}");
     let above = root.path().parent().expect("the parent of the root");
     assert!(
         reason.contains(&format!(
             "This write would land on {}, ",
-            abs(above, r"\elsewhere\x.md")
+            abs(above, &["elsewhere", "x.md"])
         )),
         "{reason}"
     );
@@ -267,12 +290,12 @@ fn a_relative_path_is_the_same_path() -> Result<(), Box<dyn std::error::Error>> 
         root.path(),
         &write(
             root.path(),
-            &format!(r".oh-my-zcode\plans\{FOLDER}\notes.md"),
+            &rel(&[".oh-my-zcode", "plans", FOLDER, "notes.md"]),
         ),
     )?;
     // With a READY plan the relative path is allowed like the absolute one.
     fs::write(folder.join("plan.md"), READY)?;
-    allows(root.path(), &write(root.path(), r"src\main.rs"))?;
+    allows(root.path(), &write(root.path(), &rel(&["src", "main.rs"])))?;
     Ok(())
 }
 
@@ -286,7 +309,7 @@ fn the_whole_state_tree_is_exempt() -> Result<(), Box<dyn std::error::Error>> {
         root.path(),
         &write(
             root.path(),
-            &abs(root.path(), r"\.oh-my-zcode\research\notes.md"),
+            &abs(root.path(), &[".oh-my-zcode", "research", "notes.md"]),
         ),
     )?;
     // Then it is allowed, and journalled as a pass of the armed gate.
@@ -300,7 +323,7 @@ fn several_folders_of_one_session() -> Result<(), Box<dyn std::error::Error>> {
     let root = state_root()?;
     let first = plan(root.path(), FOLDER, Some(DRAFT))?;
     let second = plan(root.path(), SECOND, Some(DRAFT))?;
-    let outside = abs(root.path(), r"\src\main.rs");
+    let outside = abs(root.path(), &["src", "main.rs"]);
     // When a write outside is announced.
     let reason = blocked(root.path(), &write(root.path(), &outside))?;
     // Then the block names both folders, in name order.
@@ -316,7 +339,7 @@ fn several_folders_of_one_session() -> Result<(), Box<dyn std::error::Error>> {
     for folder in [&first, &second] {
         allows(
             root.path(),
-            &write(root.path(), &format!("{}\\notes.md", shown(folder))),
+            &write(root.path(), &abs(folder, &["notes.md"])),
         )?;
     }
     // When one plan becomes READY.
@@ -327,7 +350,7 @@ fn several_folders_of_one_session() -> Result<(), Box<dyn std::error::Error>> {
     assert!(!reason.contains(&shown(&second)), "{reason}");
     allows(
         root.path(),
-        &write(root.path(), &format!("{}\\report.md", shown(&second))),
+        &write(root.path(), &abs(&second, &["report.md"])),
     )?;
     Ok(())
 }
@@ -350,7 +373,7 @@ fn inputs_without_a_path() -> Result<(), Box<dyn std::error::Error>> {
     let reason = blocked(root.path(), &write(root.path(), ""))?;
     assert!(reason.starts_with(EMPTY), "{reason}");
     // The same file through Edit is refused like the Write.
-    let outside = abs(root.path(), r"\src\main.rs");
+    let outside = abs(root.path(), &["src", "main.rs"]);
     let edit = json!({"file_path": outside, "old_string": "a", "new_string": "b"});
     assert_eq!(
         blocked(root.path(), &stdin(SESSION, root.path(), "Edit", &edit))?,
@@ -374,7 +397,7 @@ fn ids_without_a_suffix_never_arm() -> Result<(), Box<dyn std::error::Error>> {
     // Given a draft plan folder named for the session.
     let root = state_root()?;
     plan(root.path(), FOLDER, Some(DRAFT))?;
-    let outside = abs(root.path(), r"\src\main.rs");
+    let outside = abs(root.path(), &["src", "main.rs"]);
     let payload = write(root.path(), &outside);
     // When the id carries no suffix (the suites' short id).
     let short = of_session(&payload, &json!("sess-test"))?;
@@ -396,6 +419,8 @@ fn ids_without_a_suffix_never_arm() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// P: forms Windows resolves against a drive or a directory the gate does not read.
+#[cfg(windows)]
 #[test]
 fn paths_the_gate_cannot_locate() -> Result<(), Box<dyn std::error::Error>> {
     // Given a draft plan.
@@ -429,7 +454,7 @@ fn the_status_line_is_read_by_one_rule() -> Result<(), Box<dyn std::error::Error
     // Given a plan folder and the ways a plan.md is not READY.
     let root = state_root()?;
     let folder = plan(root.path(), FOLDER, Some(DRAFT))?;
-    let outside = abs(root.path(), r"\src\main.rs");
+    let outside = abs(root.path(), &["src", "main.rs"]);
     let bulleted =
         "# a title\n\n**Session**: x\n**Created**: x\n- **Status**: PLAN READY\nthe plan\n";
     let late = format!("{}**Status**: PLAN READY\n", "line\n".repeat(20));
@@ -456,6 +481,8 @@ fn the_status_line_is_read_by_one_rule() -> Result<(), Box<dyn std::error::Error
     Ok(())
 }
 
+/// V: Windows strips a trailing dot or space from a name.
+#[cfg(windows)]
 #[test]
 fn a_component_ending_in_a_dot_or_a_space_is_refused() -> Result<(), Box<dyn std::error::Error>> {
     // Given a draft plan.
@@ -463,9 +490,9 @@ fn a_component_ending_in_a_dot_or_a_space_is_refused() -> Result<(), Box<dyn std
     let folder = plan(root.path(), FOLDER, Some(DRAFT))?;
     // When a component ends in a dot or a space: the escape, and a file inside the tree.
     for target in [
-        format!("{}\\.oh-my-zcode.\\plans\\new.md", shown(root.path())),
-        format!("{}\\notes.md.", shown(&folder)),
-        format!("{}\\report.md ", shown(root.path())),
+        abs(root.path(), &[".oh-my-zcode.", "plans", "new.md"]),
+        abs(&folder, &["notes.md."]),
+        abs(root.path(), &["report.md "]),
     ] {
         let reason = blocked(root.path(), &write(root.path(), &target))?;
         // Then V's own reason answers, permanently.
@@ -476,7 +503,45 @@ fn a_component_ending_in_a_dot_or_a_space_is_refused() -> Result<(), Box<dyn std
     let other = state_root()?;
     allows(
         other.path(),
-        &write(other.path(), &format!("{}\\notes.md.", shown(&folder))),
+        &write(other.path(), &abs(&folder, &["notes.md."])),
     )?;
+    Ok(())
+}
+
+/// On Unix a path names its file exactly: a trailing dot or space, a backslash or a drive letter is
+/// part of a name, and a path with a root is absolute. Each is located, and judged by where it lands.
+#[cfg(not(windows))]
+#[test]
+fn unix_paths_name_their_file_exactly() -> Result<(), Box<dyn std::error::Error>> {
+    // Given a draft plan.
+    let root = state_root()?;
+    let folder = plan(root.path(), FOLDER, Some(DRAFT))?;
+    // When a name ends in a dot inside the plan folder, the write is allowed.
+    allows(
+        root.path(),
+        &write(root.path(), &abs(&folder, &["notes.md."])),
+    )?;
+    // When the names land outside, the open-plan refusal names the exact target.
+    for target in [
+        abs(root.path(), &[".oh-my-zcode.", "plans", "new.md"]),
+        abs(root.path(), &["report.md "]),
+        abs(root.path(), &[r"\src\main.rs"]),
+        abs(root.path(), &[r"C:src\main.rs"]),
+    ] {
+        let name = target.rsplit('/').next().unwrap_or_default();
+        let relative = blocked(root.path(), &write(root.path(), name))?;
+        let reason = blocked(root.path(), &write(root.path(), &target))?;
+        assert!(reason.starts_with(OPEN), "{target}: {reason}");
+        if !target.contains(".oh-my-zcode.") {
+            assert_eq!(relative, reason);
+        }
+        assert!(
+            reason.contains(&format!("This write would land on {target}, ")),
+            "{reason}"
+        );
+    }
+    // A path with a root is absolute: located, and refused as a write outside.
+    let reason = blocked(root.path(), &write(root.path(), "/src/main.rs"))?;
+    assert!(reason.starts_with(OPEN), "{reason}");
     Ok(())
 }
