@@ -16,7 +16,7 @@ On a Mac, **Apple menu → About This Mac** identifies the chip: an "Apple M1/M2
 
 Open the added marketplace, install **oh-my-zcode**, completely quit and relaunch ZCode, then start a **new session**. On macOS, use **ZCode → Quit ZCode** or **⌘Q**. On Windows, quit from the tray menu if closing the window leaves the app running.
 
-If another copy is present, follow [updates and reinstalling](#updates-and-reinstalling) first. Today's live **4.0.0** native and universal marketplaces all use the publisher name **`unknoownu`**, matching the repository's development marketplace. Earlier 3.0.0 native distributions used `oh-my-zcode-<target>`; existing installations from those sources keep their old identities until reinstalled. Platform selection remains in the URL, not the marketplace name.
+If another copy is present, follow [updates and reinstalling](#updates-and-reinstalling) first. Today's live **4.0.1** native and universal marketplaces all use the publisher name **`unknoownu`**, matching the repository's development marketplace. Earlier 3.0.0 native distributions used `oh-my-zcode-<target>`; existing installations from those sources keep their old identities until reinstalled. Platform selection remains in the URL, not the marketplace name.
 
 ZCode keys marketplaces by `name` in `known_marketplaces.json`: adding another source named `unknoownu` replaces that entry rather than adding a separate marketplace. The installed plugin identity stays `oh-my-zcode@unknoownu` across these sources. Keep exactly one source appropriate for your machine; older target-named or local marketplaces remain separate identities and can still leave duplicate installations.
 
@@ -24,7 +24,7 @@ The [download page](https://unknoownu.github.io/oh-my-zcode/) is a page for peop
 
 ## Recommended: the universal package — one URL for every machine
 
-The universal package bundles five precompiled Rust executables behind a small launcher that selects the one for the running machine. It requires **Node.js 22 or newer** on `PATH` (`node --version`); no Rust toolchain or npm install is needed. It is live in **4.0.0** and is the recommended install: in **Add marketplace**, paste `https://unknoownu.github.io/oh-my-zcode/marketplace.json`.
+The universal package bundles five precompiled Rust executables behind a small launcher that selects the one for the running machine. It requires **Node.js 22 or newer** on `PATH` (`node --version`); no Rust toolchain or npm install is needed. It is live in **4.0.1** and is the recommended install: in **Add marketplace**, paste `https://unknoownu.github.io/oh-my-zcode/marketplace.json`.
 
 That URL and the stable `https://unknoownu.github.io/oh-my-zcode/latest/<target>/marketplace.json` aliases above always serve the newest release; a versioned URL (`…/<version>/<target>/marketplace.json`) is the permanent location of one release's files — a published release is never dropped by the deploy, and the URL always serves that release, so a marketplace registered on it is never offered an update. Use a native source for the no-Node package. The universal launcher selects the architecture of the running Node process; use native Node to run natively on Apple Silicon.
 
@@ -44,7 +44,7 @@ oh-my-zcode/
 
 In `bin/`, a Windows native package holds `oh-my-zcode.exe` and the execution-guard shim `oh-my-zcode-guard.exe`; a universal package holds the launcher, the five runtimes under `bin/<target>/`, and `bin/x86_64-pc-windows-msvc/oh-my-zcode-guard.exe`.
 
-On macOS, **⌘⇧.** shows hidden folders such as `.zcode-plugin` in Finder. GitHub Release distribution ZIPs contain `marketplace.json`, `SHA256SUMS`, and a nested `plugins/oh-my-zcode/4.0.0/plugin.zip`. Extract that inner ZIP to obtain the plugin folder shown above. The download page links directly to the inner ZIP.
+On macOS, **⌘⇧.** shows hidden folders such as `.zcode-plugin` in Finder. GitHub Release distribution ZIPs contain `marketplace.json`, `SHA256SUMS`, and a nested `plugins/oh-my-zcode/4.0.1/plugin.zip`. Extract that inner ZIP to obtain the plugin folder shown above. The download page links directly to the inner ZIP.
 
 For a local marketplace, put the extracted `oh-my-zcode` folder beside a new `marketplace.json`, inside a folder such as `oh-my-zcode-local/`:
 
@@ -56,7 +56,7 @@ For a local marketplace, put the extracted `oh-my-zcode` folder beside a new `ma
   "plugins": [{
     "name": "oh-my-zcode",
     "source": "./oh-my-zcode",
-    "version": "4.0.0",
+    "version": "4.0.1",
     "description": "Evidence-gated ZCode pipeline"
   }]
 }

@@ -42,6 +42,7 @@ Your final message, exactly:
 ## Hard rules
 - **Track your steps.** Keep this protocol's steps as a todo list (TodoWrite) and update it as you go — an unchecked step is unfinished work, not a skipped one.
 - **Security tools:** you run outside the scope gate; never execute a security tool for real, not even to test the gate; to observe the gate, feed the command text to the hook through its standard input from a file; if a verification would need a real tool run, skip it and say so.
+- **Background work:** before your report, stop every process you started in the background (a server, a watcher, a test run); report only when none is left running.
 
 - **You never sign.** `SCAFFOLD READY`, `SCAFFOLD REVISE`, `VERDICT`, `PLAN READY` — that vocabulary is reserved for critics. You produce the artifact; the critic signs it.
 - **You write only `scaffold.md`** at the given path. Nothing else.

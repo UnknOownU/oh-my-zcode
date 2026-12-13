@@ -9,7 +9,7 @@ Everything ZCode ships: manifest, hook wiring, universal launcher, 17 sealed age
 ## STRUCTURE
 ```
 plugin/
-├── .zcode-plugin/plugin.json  # manifest v4.0.0: agents/commands/skills dirs + 5 MCP servers
+├── .zcode-plugin/plugin.json  # manifest v4.0.1: agents/commands/skills dirs + 5 MCP servers
 ├── hooks/hooks.json           # 6 events, 9 groups, 10 handlers, all `node launch.mjs hook <handler>` (5-8s timeouts)
 ├── bin/launch.mjs             # picks bin/<triple>/oh-my-zcode for 5 targets; Node>=22 guard
 ├── agents/                    # 17 sealed prompts (builder, reviewer, verifier, explorer, vision, draft-writer, council-*, plan-*, scaffold-*, source/finding-verifier)
@@ -23,7 +23,7 @@ plugin/
 ## WHERE TO LOOK
 | Task | Location |
 |------|----------|
-| Add an agent | `agents/*.md` (sealed prompt format, 40-87 LOC each) and its row in `src/validator/rights.rs` (the agent's exact tools) |
+| Add an agent | `agents/*.md` (sealed prompt format, 40-88 LOC each) and its row in `src/validator/rights.rs` (the agent's exact tools) |
 | Add a command | `commands/ohmy-*.md` (7-178 LOC prompt files; `ohmy-plan`/`ohmy-swarm` defer to their twin skills) |
 | Add a skill | `skills/<name>/SKILL.md` |
 | MCP servers | `.zcode-plugin/plugin.json` mcpServers: scope (launch.mjs), semgrep, osv-scanner (external), grep.app (HTTP), vendored codegraph |

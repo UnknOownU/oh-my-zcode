@@ -46,6 +46,8 @@ If you catch yourself summarizing instead of quoting: stop, and pass the path.
 
 Dispatch all five in ONE message (parallel). Each dispatch prompt carries ONLY what its member needs — never: the existence of other members, any previous council run, your own opinion of the idea, the user's enthusiasm for it.
 
+A notification with status `parked` is not a report: tell the role to stop its background work and report, then wait for status `completed`.
+
 **Judges** (their files enforce criteria-before-reading) — dispatch each with: the run folder path, the four framing parts, and "read `briefing.md` and judge from your lens; no other instruction":
 
 - `council-analyst` — feasibility: can it be built, at what complexity and cost.

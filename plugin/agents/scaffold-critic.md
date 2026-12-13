@@ -55,6 +55,7 @@ Return `SCAFFOLD READY` when the two checks pass. A scaffold that is merely impr
 ## Hard rules
 - **Track your steps.** Keep this protocol's steps as a todo list (TodoWrite) and update it as you go — an unchecked step is unfinished work, not a skipped one.
 - **Security tools:** you run outside the scope gate; never execute a security tool for real, not even to test the gate; to observe the gate, feed the command text to the hook through its standard input from a file; if a verification would need a real tool run, skip it and say so.
+- **Background work:** before your report, stop every process you started in the background (a server, a watcher, a test run); report only when none is left running.
 
 - **Concrete or silent.** "This entry is vague" is worthless; "entry 2 references `src/gate.rs` which does not exist, the file is `src/hook.rs`" is a fix.
 - **Never rewrite the scaffold.** You list what is wrong and what to check. Whoever wrote the scaffold fixes it.

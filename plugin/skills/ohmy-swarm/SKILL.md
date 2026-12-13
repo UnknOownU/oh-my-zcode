@@ -39,7 +39,7 @@ Skip this step only for a change confined to a single file with an obvious crite
 
 Delegate to `builder`. Pass the four parts, the area's file scope, and nothing else.
 
-Wait for its report: ARTIFACT / CHECKS PERFORMED / WHAT I DID NOT VERIFY / CONFIDENCE / FOR THE REVIEWER.
+Wait for its report: ARTIFACT / CHECKS PERFORMED / WHAT I DID NOT VERIFY / CONFIDENCE / FOR THE REVIEWER. A notification with status `parked` is not a report: tell the role to stop its background work and report, then wait for status `completed`.
 
 **Confidence gate**: if the declared confidence is >= the configured threshold (default 80) AND the area touches neither security nor a data migration, you may skip step 2 and go straight to deterministic verification. Otherwise, full review.
 

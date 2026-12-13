@@ -1,4 +1,4 @@
-# Proof contract (4.0.0)
+# Proof contract (4.0.1)
 
 A final `VERDICT: PASS` requires a matched, completed check in the signing session and current turn. The hook records a pre-execution snapshot, the actual expected result, and a post-execution snapshot. At Stop it compares the current files again. Missing data, a failing result, an unfinished check, or a changed snapshot refuses the signature.
 
@@ -61,6 +61,6 @@ These are local integrity checks, not an OS security boundary: a process with wo
 
 Only reserved final signatures invoke the gate. Unbacked PASS/FINDINGS/SOURCES signatures remain refused on retries. An honest failure can end a turn when its journal can be closed. A corrupt or unwritable journal produces an explicit block: silently continuing could reuse evidence from an unclosed turn. [ZCode itself caps Stop continuations at three](https://zcode.z.ai/en/docs/hooks), so the host can force the run to end; this never creates a valid receipt. Hooks inside subagents remain outside the main session's evidence.
 
-Version 4.0.0 ships the Rust executable for the selected platform. Install its verified archive and start a new ZCode session; restart ZCode so its MCP processes use the installed binary. There is no JavaScript runtime fallback and no old-state migration. Third-party MCP prerequisites are described separately in [distribution.md](distribution.md).
+Version 4.0.1 ships the Rust executable for the selected platform. Install its verified archive and start a new ZCode session; restart ZCode so its MCP processes use the installed binary. There is no JavaScript runtime fallback and no old-state migration. Third-party MCP prerequisites are described separately in [distribution.md](distribution.md).
 
 The separate scope and citation gates use the [explicit command and resource-identity contract](scoped-execution.md). Unsupported command forms are refused; citation authority never merges different schemes, paths, queries, or document versions.

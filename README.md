@@ -17,7 +17,7 @@
 - [Installation](#installation)
 - [Updating](#updating)
 - [Using Oh My Zcode](#using-oh-my-zcode)
-  - [Proof contract 4.0.0](#proof-contract-400)
+  - [Proof contract 4.0.1](#proof-contract-401)
 - [Development](#development)
   - [Repository map](#repository-map)
   - [Versioning](#versioning)
@@ -34,7 +34,7 @@ The home of **BetterZcode** — an evidence-gated pipeline plugin for ZCode:
 - **6 commands** — `/ohmy-council`, `/ohmy-plan`, `/ohmy-swarm`, `/ohmy-research`, `/ohmy-security`, `/ohmy-redteam`
 - **5 mechanical gates** — hooks that block a success verdict no executed test supports, a report citing a page never fetched, a security finding never reproduced, attack commands fired without an authorized test/dev scope, and file writes made while the plan of the session is still a draft
 
-**This repository builds the Oh My Zcode plugin.** The plugin assets live in [`plugin/`](plugin/README.md). Version **4.0.0** ships one native package per platform — no Node.js, compiler, or npm install required. The universal package is also live, with one marketplace URL for all supported machines and a Node.js 22+ requirement.
+**This repository builds the Oh My Zcode plugin.** The plugin assets live in [`plugin/`](plugin/README.md). Version **4.0.1** ships one native package per platform — no Node.js, compiler, or npm install required. The universal package is also live, with one marketplace URL for all supported machines and a Node.js 22+ requirement.
 
 ## Installation
 
@@ -52,7 +52,7 @@ The home of **BetterZcode** — an evidence-gated pipeline plugin for ZCode:
    On a Mac, **Apple menu → About This Mac** tells the chip: Apple M1–M4 is Apple Silicon; an Intel processor listing is Intel.
 3. Open the added marketplace, install **`oh-my-zcode`**, quit ZCode completely, relaunch, and start a **new session**. On Windows, quit from the tray if the app remains running; on macOS, use **ZCode → Quit ZCode** or **⌘Q**.
 
-Today's live **4.0.0** native and universal marketplaces all use **`unknoownu`**, keeping the plugin identity `oh-my-zcode@unknoownu` stable. Earlier native distributions used `oh-my-zcode-<target>`; existing installations from those sources still have the old identity. Adding another `unknoownu` URL replaces the registered source, not the installed files; keep one source for your machine. Uninstall an old target-named or local copy before removing its marketplace and installing from `unknoownu`.
+Today's live **4.0.1** native and universal marketplaces all use **`unknoownu`**, keeping the plugin identity `oh-my-zcode@unknoownu` stable. Earlier native distributions used `oh-my-zcode-<target>`; existing installations from those sources still have the old identity. Adding another `unknoownu` URL replaces the registered source, not the installed files; keep one source for your machine. Uninstall an old target-named or local copy before removing its marketplace and installing from `unknoownu`.
 
 A stable URL always serves the newest release; a versioned URL (`…/<version>/<target>/marketplace.json`) is the permanent location of one release's files — a published release is never dropped by the deploy, and the URL always serves that release, so a marketplace registered on it is never offered an update. The [installation guide](plugin/docs/distribution.md) covers these URLs, manual ZIP installs, and updates. A ZIP download URL and the HTML download page are **not marketplace inputs**.
 
@@ -75,7 +75,7 @@ Start with a task, not a configuration file. Each command can run independently:
 
 See the [plugin guide](plugin/README.md#using-oh-my-zcode) for the pipeline, command examples, and mechanical gates.
 
-### Proof contract 4.0.0
+### Proof contract 4.0.1
 
 PASS requires a matched successful check and unchanged source/artifact fingerprints before execution, after execution and at verdict. Expected nonzero reproductions and ignored build artifacts use an explicit policy. See [the proof contract](plugin/docs/proof.md) and [supported scoped commands and citation identity](plugin/docs/scoped-execution.md). Upgrade the plugin and start a new ZCode session.
 

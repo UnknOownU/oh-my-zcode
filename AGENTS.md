@@ -91,7 +91,7 @@ Refs re-measured 2026-12-13 with ripgrep across src/xtask/tests: Rust lines nami
 ## UNIQUE STYLES
 - Plugin ↔ runtime chokepoint: `plugin.json` + `hooks.json` → `node launch.mjs` → platform Rust binary → `src/main.rs` (exactly 4 subcommands: hook/scope-mcp/validate/guard). No logic in Node.
 - Sealed-agent doctrine: no agent judges its own work; the orchestrator never holds the pen (see `plugin/README.md`).
-- Versioning: 4.0.0 is a major release (the scope gate refuses shell forms it previously allowed; `plugin/docs/versioning.md`) — equal version does not auto-update; publication base URL embeds the version (`.../oh-my-zcode/4.0.0/`); Pages enumerates every published release.
+- Versioning: 4.0.0 is a major release (the scope gate refuses shell forms it previously allowed; `plugin/docs/versioning.md`) — equal version does not auto-update; publication base URL embeds the version (`.../oh-my-zcode/4.0.1/`); Pages enumerates every published release.
 
 ## COMMANDS
 ```bash
@@ -106,7 +106,7 @@ node --test test_proof_gate.mjs test_proof_gate_events.mjs test_proof_gate_polic
 node --test test_guard.mjs                             # execution guard suite (CI runs it in the list above)
 npm --prefix plugin/vendor/codegraph ci --omit=dev --no-audit --no-fund   # bootstrap codegraph MCP in a checkout
 cargo run --locked -p xtask -- package --target <triple> --binary <bin> --output dist \
-  --base-url https://unknoownu.github.io/oh-my-zcode/4.0.0/   # per-target package
+  --base-url https://unknoownu.github.io/oh-my-zcode/4.0.1/   # per-target package
 uv run --project scripts --locked python scripts/publish_pages.py assemble --releases releases --output site \
   --base-url https://unknoownu.github.io/oh-my-zcode/          # Pages assembly
 ```

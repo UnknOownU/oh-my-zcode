@@ -16,7 +16,7 @@
 - [À propos](#à-propos)
 - [Installation](#installation)
   - [Choisir une marketplace](#choisir-une-marketplace)
-  - [Installer 4.0.0](#installer-400)
+  - [Installer 4.0.1](#installer-401)
   - [Prompt d'installation assistée](#prompt-dinstallation-assistée)
 - [Mise à jour](#mise-à-jour)
 - [Utiliser Oh My Zcode](#utiliser-oh-my-zcode)
@@ -60,7 +60,7 @@ Le plugin couvre tout le cycle d'une tâche : évaluer une idée, la planifier, 
 
 ### Choisir une marketplace
 
-La version publique actuelle est la **4.0.0** : un package universel et un package natif par plateforme. Les packages natifs n'ont besoin ni de Node.js pour les hooks et le serveur scope, ni d'un compilateur. Pour installer un package natif, dans **Settings → Plugins → Create → Add marketplace**, collez l'URL JSON correspondant à la machine qui exécute ZCode — choisissez-en une seule :
+La version publique actuelle est la **4.0.1** : un package universel et un package natif par plateforme. Les packages natifs n'ont besoin ni de Node.js pour les hooks et le serveur scope, ni d'un compilateur. Pour installer un package natif, dans **Settings → Plugins → Create → Add marketplace**, collez l'URL JSON correspondant à la machine qui exécute ZCode — choisissez-en une seule :
 
 ```text
 Windows x64          https://unknoownu.github.io/oh-my-zcode/latest/x86_64-pc-windows-msvc/marketplace.json
@@ -72,9 +72,9 @@ Linux ARM64          https://unknoownu.github.io/oh-my-zcode/latest/aarch64-unkn
 
 Sur Mac, **menu Apple → À propos de ce Mac** indique la puce : Apple M1–M4 signifie Apple Silicon ; la mention d'un processeur Intel correspond à la troisième ligne du tableau. Le package universel recommandé — un petit lanceur Node autour de cinq binaires natifs — est disponible à `https://unknoownu.github.io/oh-my-zcode/marketplace.json` et nécessite **Node.js 22+**. Une URL stable sert toujours la version la plus récente ; une URL versionnée (`…/<version>/<target>/marketplace.json`) est l'emplacement permanent des fichiers d'une version — le déploiement ne supprime jamais une version publiée, et cette URL sert toujours cette version, de sorte qu'une marketplace enregistrée dessus ne reçoit jamais de proposition de mise à jour. Consultez le [guide de distribution et d'installation](docs/distribution.md).
 
-Toutes les marketplaces natives et universelles **4.0.0** actuellement publiées utilisent **`unknoownu`**, ce qui conserve l'identité du plugin `oh-my-zcode@unknoownu`. Les anciennes distributions natives utilisaient `oh-my-zcode-<target>` ; les installations existantes provenant de ces sources gardent leur ancienne identité. Ajouter une autre URL `unknoownu` remplace la source enregistrée, pas les fichiers installés. Gardez une seule source adaptée à votre machine. Désinstallez une ancienne installation nommée selon sa cible ou installée depuis un dossier local avant de supprimer sa marketplace et d'installer depuis `unknoownu`.
+Toutes les marketplaces natives et universelles **4.0.1** actuellement publiées utilisent **`unknoownu`**, ce qui conserve l'identité du plugin `oh-my-zcode@unknoownu`. Les anciennes distributions natives utilisaient `oh-my-zcode-<target>` ; les installations existantes provenant de ces sources gardent leur ancienne identité. Ajouter une autre URL `unknoownu` remplace la source enregistrée, pas les fichiers installés. Gardez une seule source adaptée à votre machine. Désinstallez une ancienne installation nommée selon sa cible ou installée depuis un dossier local avant de supprimer sa marketplace et d'installer depuis `unknoownu`.
 
-### Installer 4.0.0
+### Installer 4.0.1
 
 1. Si BetterZcode ou une autre copie de `oh-my-zcode` provient d'une ancienne marketplace ou d'un dossier local, désinstallez-la d'abord. Des identités de plugin en double peuvent bloquer l'installation.
 2. Ouvrez **Settings → Plugins → Create → Add marketplace** et collez l'URL JSON universelle (Node.js 22+), ou l'URL JSON native de votre machine dans le tableau ci-dessus.
@@ -101,7 +101,7 @@ Guide-moi de bout en bout pour installer le plugin oh-my-zcode.
 
 ## Mise à jour
 
-Pour passer d'une ancienne marketplace nommée par cible ou d'une source locale à la marketplace `unknoownu` publiée, désinstallez l'ancien plugin avant de supprimer son entrée, puis ajoutez la nouvelle source et réinstallez le plugin. Ensuite, actualisez `unknoownu` dans les paramètres Plugins de ZCode et installez la mise à jour proposée. Quittez complètement ZCode, relancez-le, puis démarrez une nouvelle session. La notification de début de session **annonce uniquement** les mises à jour ; elle ne les installe pas. Une correction de même version, y compris le passage entre le package universel et un package natif 4.0.0, exige une désinstallation puis une installation propre. Voir [mises à jour et réinstallation](docs/distribution.md#updates-and-reinstalling).
+Pour passer d'une ancienne marketplace nommée par cible ou d'une source locale à la marketplace `unknoownu` publiée, désinstallez l'ancien plugin avant de supprimer son entrée, puis ajoutez la nouvelle source et réinstallez le plugin. Ensuite, actualisez `unknoownu` dans les paramètres Plugins de ZCode et installez la mise à jour proposée. Quittez complètement ZCode, relancez-le, puis démarrez une nouvelle session. La notification de début de session **annonce uniquement** les mises à jour ; elle ne les installe pas. Une correction de même version, y compris le passage entre le package universel et un package natif 4.0.1, exige une désinstallation puis une installation propre. Voir [mises à jour et réinstallation](docs/distribution.md#updates-and-reinstalling).
 
 ## Utiliser Oh My Zcode
 
@@ -347,7 +347,7 @@ Le plugin installé contient les surfaces publiques suivantes :
 | `commands/` | six commandes slash |
 | `skills/` | huit skills de pipeline et de revue |
 | `hooks/hooks.json` | matchers de hooks de l'hôte et appels au lanceur |
-| `bin/` | lanceur Node, cinq binaires de plateforme et le shim de garde d'exécution Windows (`oh-my-zcode-guard.exe`) fournis dans l'archive 4.0.0 |
+| `bin/` | lanceur Node, cinq binaires de plateforme et le shim de garde d'exécution Windows (`oh-my-zcode-guard.exe`) fournis dans l'archive 4.0.1 |
 | `docs/brand/` | bannière et icône Oh My Zcode |
 | `vendor/codegraph/` | manifeste et lockfile du package npm facultatif |
 
@@ -384,7 +384,7 @@ Exécutez ces commandes depuis la racine du dépôt. Le développement nécessit
 
 ### Versionnage
 
-Le versionnage suit [docs/versioning.md](docs/versioning.md) — la branche 1.x est terminée et l'ère MCP 2.x a été publiée (2026-08-21). La version 4.0.0 actuelle privilégie la marketplace universelle et conserve cinq packages natifs actifs, un par plateforme, comme alternative sans Node. Une correction de même version nécessite une réinstallation propre, en ne gardant qu'une seule copie.
+Le versionnage suit [docs/versioning.md](docs/versioning.md) — la branche 1.x est terminée et l'ère MCP 2.x a été publiée (2026-08-21). La version 4.0.1 actuelle privilégie la marketplace universelle et conserve cinq packages natifs actifs, un par plateforme, comme alternative sans Node. Une correction de même version nécessite une réinstallation propre, en ne gardant qu'une seule copie.
 
 ## Désinstallation
 

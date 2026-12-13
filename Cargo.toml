@@ -1,7 +1,7 @@
 [package]
 name = "oh-my-zcode"
 default-run = "oh-my-zcode"
-version = "4.0.0"
+version = "4.0.1"
 edition = "2024"
 rust-version = "1.96"
 description = "Evidence, citation and scoped-execution gates for ZCode"
