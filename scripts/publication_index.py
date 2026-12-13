@@ -54,7 +54,7 @@ For a local install, create the marketplace wrapper described in the
 <a href="https://github.com/UnknOownU/oh-my-zcode/blob/main/plugin/docs/distribution.md">installation guide</a>.</p>
 <h2>Updates</h2><p>Refresh your marketplace in ZCode's Plugins settings and install the update offered by the host.
 Then fully quit and relaunch ZCode and start a new session. The plugin's update notice does not install updates.
-Until 2026-11-23 the guides listed versioned marketplace URLs: a marketplace source registered on one
+Up to 3.0.0 the guides listed versioned marketplace URLs: a marketplace source registered on one
 serves that version — a published release is never dropped — and offers no update. Its stable source is the
 <code>latest/&lt;target&gt;/marketplace.json</code> URL of this page.</p>
 </body></html>'''.encode()
