@@ -28,7 +28,7 @@
     - [/ohmy-research](#ohmy-research)
     - [/ohmy-security](#ohmy-security)
     - [/ohmy-redteam](#ohmy-redteam)
-  - [The four gates](#the-four-gates)
+  - [The five gates](#the-five-gates)
 - [Integrations](#integrations)
   - [Dependencies and network](#dependencies-and-network)
   - [Hooks](#hooks)
@@ -51,7 +51,7 @@
 An agent writes "done" and you believe it. This plugin makes it prove it instead:
 
 - **Separated roles** — the agent that writes is never the agent that judges. Writers produce, critics judge, verifiers execute. Seventeen agents, each doing one thing.
-- **Native gates** — four Rust hooks intercept the session. An unproven `VERDICT: PASS`, a citation for a page never fetched, a security finding never reproduced, an attack command outside scope: **blocked, mechanically**. The gates read what actually ran, never what the agent claims.
+- **Native gates** — five Rust hooks intercept the session. An unproven `VERDICT: PASS`, a citation for a page never fetched, a security finding never reproduced, an attack command outside scope, a file written while the plan of the session is still a draft: **blocked, mechanically**. The gates read what actually ran, never what the agent claims.
 - **Everything on disk** — every run leaves its evidence: plans, reports, proof logs. A claim is checkable after the fact, by anyone.
 
 It covers the whole life of a task: judging an idea, planning it, building it, researching it, and attacking it — each with its own pipeline and its own gate.
@@ -130,6 +130,8 @@ Three independent tracks, when you need them:
 - `/ohmy-redteam` — a full attack chain on an app you own
 
 Each command works alone; the chain above is the natural flow. The `SessionStart` hook injects the doctrine into every session, so the rules hold even when you use none of the commands.
+
+`/ohmy-plan` and `/ohmy-swarm` also exist as skills, `ohmy-plan` and `ohmy-swarm`: the model loads one when you ask in plain words for a plan or for a build, and a message that opens with `!plan` or `!swarm` starts one without a slash command. The host lists a skill with its description only while `description` and `when_to_use` together fit 250 characters; when a session shows skill names without descriptions, the announced batch exceeded the host's `skills.metadataBudget` (default 20 000), a key of `~/.zcode/cli/config.json` under `skills` — read in the host's source at v4.0.0 on 2026-11-29.
 
 ### The six commands
 
@@ -211,7 +213,7 @@ The cage is a guardrail, not an authorization oracle: hooks see main-session com
 
 The text gate closes the families it names in [scoped execution](docs/scoped-execution.md), under "Known limits of the text gate"; those families stay open until the execution-level guard is installed, which then closes a launch by the tool's bare name, and not a launch inside a container or WSL, nor behind a `PATH` that puts the real directory ahead of the guard's or drops the guard's from it, nor by a path to the real file.
 
-### The four gates
+### The five gates
 
 | Gate | Event | Refuses |
 |---|---|---|
@@ -219,8 +221,11 @@ The text gate closes the families it names in [scoped execution](docs/scoped-exe
 | **Citation** | `Stop` | `SOURCES: VERIFIED` citing a URL never fetched this session (failed fetches never count) |
 | **Findings** | `Stop` | `FINDINGS: VERIFIED` without a matched expected result and fresh artifact fingerprint this turn |
 | **Scope** | `PreToolUse` | recognized attack invocations without valid scope; unsupported execution or target forms; declared out-of-scope targets; tagged dispatches without explicit authorized URLs |
+| **Plan** | `PreToolUse` (`Write`, `Edit`) | a file written outside `.oh-my-zcode/` while a plan folder of the session holds a `plan.md` that is not PLAN READY |
 
 Proof details, expected output assertions, built artifacts and host limits: [proof contract](docs/proof.md). Exact supported command forms and citation resource identity: [scoped execution](docs/scoped-execution.md).
+
+The plan gate is a guardrail on the model's own `Write` and `Edit` calls, not a security boundary: it sees no other way of writing a file — the shell, which the scope gate reads; subagents, where no plugin hook runs; a REPL, workflow or MCP tool the session holds; or another plugin's hook that rewrites the path after this gate decided.
 
 ## Integrations
 
@@ -250,10 +255,12 @@ The host reads hook declarations when ZCode starts. Install or update the plugin
 | `PostToolUse` (web fetch/search matchers) | records fetched sources |
 | `PreToolUse` (`Bash`) | checks scope and starts proof capture |
 | `PreToolUse` (`Agent`, `Task`) | records delegated dispatches |
+| `PreToolUse` (`Write`, `Edit`) | the plan gate: refuses a write outside `.oh-my-zcode/` while a plan of the session is not PLAN READY |
+| `UserPromptSubmit` | starts the pipeline from a message that opens with `!plan` or `!swarm` |
 | `Stop` | applies evidence, citation, and finding gates before a conclusion |
 | `PostToolUseFailure` (`Bash`) | records failed command evidence |
 
-From ZCode v3.17.1 on, the `scope` and `dispatch` hooks fail closed: they set `onError: "deny"`, so when such a hook itself fails (non-zero exit, timeout, or output the host cannot read), the host blocks the tool call instead of proceeding. The plugin declares no minimum host version; on a host older than v3.17.1 the field does not exist and this guarantee does not hold. The six recorder hooks — `proof_start`, `evidence`, `sources`, `session_start`, `stop` and `evidence_failure` — carry no `onError`: they keep the host default, and a failure of one of them blocks nothing.
+From ZCode v3.17.1 on, the `scope`, `dispatch` and plan-gate hooks fail closed: they set `onError: "deny"`, so when such a hook itself fails (non-zero exit, timeout, or output the host cannot read), the host blocks the tool call instead of proceeding. The plugin declares no minimum host version; on a host older than v3.17.1 the field does not exist and this guarantee does not hold. The six recorder hooks — `proof_start`, `evidence`, `sources`, `session_start`, `stop` and `evidence_failure` — carry no `onError`: they keep the host default, and a failure of one of them blocks nothing.
 
 The launcher restores the executable bit with `chmod +x` for the selected POSIX binary when an official packager has stripped it. It only changes that local file mode; it does not download a replacement binary.
 
@@ -338,7 +345,7 @@ The installed plugin contains these public surfaces:
 | `.zcode-plugin/plugin.json` | plugin metadata and MCP declarations |
 | `agents/` | 17 role definitions and their ZAI Coding Plan frontmatter |
 | `commands/` | six slash-command definitions |
-| `skills/` | six pipeline and review skill definitions |
+| `skills/` | eight pipeline and review skill definitions |
 | `hooks/hooks.json` | host hook matchers and launcher invocations |
 | `bin/` | the Node launcher, five bundled platform binaries, and the Windows execution-guard shim (`oh-my-zcode-guard.exe`) in the 4.0.0 archive |
 | `vendor/codegraph/` | optional npm package manifest and lockfile |

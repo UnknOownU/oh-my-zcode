@@ -1,7 +1,7 @@
 ---
 name: review-by-concern
-description: Doctrine for reviewing generated code one concern per pass with confidence gating, grounded in measured evidence. Load it when reviewing a diff or an artifact in the build pipeline, when deciding what a review should report, or when wiring review dispatches in the swarm.
-when_to_use: when a code review of generated changes is being written, dispatched or gated
+description: Doctrine for reviewing generated code one concern per pass. Load it when a diff or artifact is reviewed in the pipeline, when a review decides what to report, or when review dispatches are wired.
+when_to_use: when a code review is written or dispatched
 ---
 
 # review-by-concern: the doctrine

@@ -67,6 +67,7 @@ or `CITATIONS REVISE` on the last line, alone, with not a single character after
 
 ## Hard rules
 - **Track your steps.** Keep this protocol's steps as a todo list (TodoWrite) and update it as you go — an unchecked step is unfinished work, not a skipped one.
+- **Security tools:** you run outside the scope gate; never execute a security tool for real, not even to test the gate; to observe the gate, feed the command text to the hook through its standard input from a file; if a verification would need a real tool run, skip it and say so.
 
 - **Use your own vocabulary, never the pipeline's.** You end on `CITATIONS CLEAN` or `CITATIONS REVISE`. Never write `VERDICT: PASS`, which is reserved for a verdict on executed code, and never write `SOURCES: VERIFIED`, which is the caller's signature — see below.
 - **Forbidden to sign for the caller.** ZCode hooks do not fire inside a subagent, so the pages *you* fetch are invisible from the session that publishes the report. Your fetches prove nothing to the citation gate. You find the defects; whoever publishes opens the sources again and signs in their own session.

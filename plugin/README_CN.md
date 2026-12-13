@@ -28,7 +28,7 @@
     - [/ohmy-research](#ohmy-research)
     - [/ohmy-security](#ohmy-security)
     - [/ohmy-redteam](#ohmy-redteam)
-  - [四个门控](#四个门控)
+  - [五个门控](#五个门控)
 - [集成](#集成)
   - [依赖和网络](#依赖和网络)
   - [Hooks](#hooks)
@@ -51,7 +51,7 @@
 oh-my-zcode 是一个带证据门控的 ZCode 插件。它把写入、评审和验证分给不同角色，并把结论绑定到真实执行结果：
 
 - **17 个角色**：写作者产出文件，评论者评审，验证者执行检查；写作者不评判自己的工作。
-- **4 个原生门控**：没有匹配执行证据的 `VERDICT: PASS`、没有抓取过的来源、没有复现的安全发现、没有授权范围的攻击命令都会被阻止。
+- **5 个原生门控**：没有匹配执行证据的 `VERDICT: PASS`、没有抓取过的来源、没有复现的安全发现、没有授权范围的攻击命令、会话计划仍是草稿时写出的文件都会被阻止。
 - **项目内证据**：计划、报告、证明日志和安全记录写入磁盘，便于事后核查。
 
 ## 安装
@@ -120,6 +120,8 @@ Linux ARM64          https://unknoownu.github.io/oh-my-zcode/latest/aarch64-unkn
 
 `/ohmy-research`、`/ohmy-security` 和 `/ohmy-redteam` 也可以单独使用。`SessionStart` hook 会把原则注入每个会话，即使没有运行命令也会生效。
 
+`/ohmy-plan` 和 `/ohmy-swarm` 也是 skill：`ohmy-plan` 和 `ohmy-swarm`。用自然语言要求出计划或开始构建时，模型会加载对应的 skill；以 `!plan` 或 `!swarm` 开头的消息无需斜杠命令即可启动。只有当 `description` 与 `when_to_use` 合计不超过 250 个字符时，主机才会带描述列出该 skill；如果会话里只显示 skill 名称而没有描述，说明本批公告超过了主机的 `skills.metadataBudget`（默认 20 000），该键位于 `~/.zcode/cli/config.json` 的 `skills` 下——2026-11-29 读自主机 v4.0.0 的源码。
+
 ### 六个命令
 
 #### `/ohmy-council`
@@ -152,13 +154,13 @@ builder 实现，reviewer 在新上下文中评审，verifier 执行决定性命
 
 根据调用参数锁定目标和环境，写入有效期 60 分钟的 `active_scope.json`；`prod` 会被拒绝。流程围绕读取全部用户数据、管理员权限和代码执行等 prize 展开，每个 prize 都要证明影响并重新验证，最后复核清理。
 
-四个门控的详细证明契约见[proof contract](docs/proof.md)，支持的命令和来源身份见[范围执行](docs/scoped-execution.md)。
+五个门控的详细证明契约见[proof contract](docs/proof.md)，支持的命令和来源身份见[范围执行](docs/scoped-execution.md)。
 
 文本门控只关闭它在[范围执行](docs/scoped-execution.md)“Known limits of the text gate”一节中列出的家族；这些家族在执行层守卫安装前保持开放；守卫安装后，它关闭以工具裸名发起的启动，而不关闭容器或 WSL 内的启动、`PATH` 把真实目录放在守卫目录之前或去掉了守卫目录的情形，也不关闭通过指向真实文件的路径发起的启动。
 
 hooks 只看到主会话的命令和 dispatch，看不到子代理内部；在 Windows 上，安装可选的执行层守卫（`oh-my-zcode guard install --apply`）后，对十二个已识别攻击工具以裸名发起的启动的覆盖也延伸到子代理内部（见[范围执行](docs/scoped-execution.md)）。
 
-### 四个门控
+### 五个门控
 
 | 门控 | 事件 | 会拒绝 |
 |---|---|---|
@@ -166,6 +168,7 @@ hooks 只看到主会话的命令和 dispatch，看不到子代理内部；在 W
 | **Citation** | `Stop` | 引用本会话未抓取 URL 的 `SOURCES: VERIFIED` |
 | **Findings** | `Stop` | 没有匹配预期结果和新鲜 artifact 指纹的 `FINDINGS: VERIFIED` |
 | **Scope** | `PreToolUse` | 没有有效范围、不支持目标或执行形式、超出声明范围、没有显式授权 URL 的攻击调用 |
+| **Plan** | `PreToolUse`（`Write`、`Edit`） | 会话的计划文件夹中 `plan.md` 未标记 PLAN READY 时，写入 `.oh-my-zcode/` 之外的文件 |
 
 ## 集成
 
@@ -195,12 +198,16 @@ hooks 只看到主会话的命令和 dispatch，看不到子代理内部；在 W
 | `PostToolUse`（web fetch/search 匹配器） | 记录已抓取的来源 |
 | `PreToolUse`（`Bash`） | 检查 scope 并开始 proof 捕获 |
 | `PreToolUse`（`Agent`、`Task`） | 记录委派 dispatch |
+| `PreToolUse`（`Write`、`Edit`） | 计划门控：会话的计划未标记 PLAN READY 时，拒绝写入 `.oh-my-zcode/` 之外的文件 |
+| `UserPromptSubmit` | 以 `!plan` 或 `!swarm` 开头的消息会启动流水线 |
 | `Stop` | 在结论前应用 evidence、citation 和 finding 门控 |
 | `PostToolUseFailure`（`Bash`） | 记录失败命令证据 |
 
-从 ZCode v3.17.1 起，`scope` 和 `dispatch` 两个 hook 采用 fail-closed 策略：它们设置了 `onError: "deny"`，因此当这类 hook 自身失败（非零退出、超时或主机无法读取的输出）时，主机会阻止工具调用而不是继续执行。插件不声明最低主机版本；在低于 v3.17.1 的主机上该字段不存在，这一保证不成立。六个记录类 hook——`proof_start`、`evidence`、`sources`、`session_start`、`stop` 和 `evidence_failure`——不携带 `onError`：它们沿用主机默认行为，其中任何一个失败都不会阻止任何操作。
+从 ZCode v3.17.1 起，`scope`、`dispatch` 和计划门控三个 hook 采用 fail-closed 策略：它们设置了 `onError: "deny"`，因此当这类 hook 自身失败（非零退出、超时或主机无法读取的输出）时，主机会阻止工具调用而不是继续执行。插件不声明最低主机版本；在低于 v3.17.1 的主机上该字段不存在，这一保证不成立。六个记录类 hook——`proof_start`、`evidence`、`sources`、`session_start`、`stop` 和 `evidence_failure`——不携带 `onError`：它们沿用主机默认行为，其中任何一个失败都不会阻止任何操作。
 
 如果官方打包器丢失执行位，启动器会对选中的 POSIX 二进制执行 `chmod +x`。它只改变本地文件权限，不会下载替代二进制。
+
+计划门控是针对模型自身 `Write`、`Edit` 调用的护栏，不是安全边界：它看不到其他写文件的方式——scope 门控读取的 shell；不运行任何插件 hook 的子代理；会话持有的 REPL、workflow 或 MCP 工具；或在它判定之后改写路径的其他插件 hook。
 
 ### MCP servers
 
@@ -216,7 +223,7 @@ hooks 只看到主会话的命令和 dispatch，看不到子代理内部；在 W
 
 实测（2026-11-29，在构建出的服务器上；并在已安装的主机 bundle（2026-11-22 的 `zcode.cjs`）中读取）：主机会在发出的每个 `tools/call` 中附加 `_meta` 成员。3.0.0 的 `scope` 服务器拒绝该成员：`get_scope` 在真实会话中以 `-32602 Invalid tool parameters` 失败（2026-11-23 的会话日志中有三次调用），而 `revoke` 在向构建出的服务器发送主机帧时同样被拒绝，使已授权的范围一直保持到 60 分钟后过期。4.0.0 起，服务器接受 `_meta` 并忽略其内容；规范未为 `tools/call` 参数定义的其他任何成员仍被拒绝。`revoke` 现在在没有可删除的范围文件时回答 `revoked: false`；3.0.0 回答的是 `revoked: true`。
 
-可选 server 不可用时不会阻止内置 scope server 和四个门控运行。Codegraph 需要 Node；第一方 hooks 和 scope 运行时不依赖它。
+可选 server 不可用时不会阻止内置 scope server 和五个门控运行。Codegraph 需要 Node；第一方 hooks 和 scope 运行时不依赖它。
 
 ## 角色和模型
 
@@ -248,7 +255,7 @@ thoughtLevel: max
 | `.zcode-plugin/plugin.json` | 插件元数据和 MCP 声明 |
 | `agents/` | 17 个角色定义及其 ZAI Coding Plan frontmatter |
 | `commands/` | 6 个斜杠命令定义 |
-| `skills/` | 6 个流水线与评审 skill 定义 |
+| `skills/` | 8 个流水线与评审 skill 定义 |
 | `hooks/hooks.json` | 主机 hook 匹配器和启动器调用 |
 | `bin/` | Node 启动器及 4.0.0 归档中的 5 个平台二进制和 Windows 执行层守卫 shim（`oh-my-zcode-guard.exe`） |
 | `vendor/codegraph/` | 可选 npm 包的 manifest 和锁文件 |

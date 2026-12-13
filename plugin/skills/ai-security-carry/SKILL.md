@@ -1,7 +1,7 @@
 ---
 name: ai-security-carry
-description: Doctrine for the security pass over AI-generated diffs — what generated code measurably carries and how to gate it, grounded in measurements. Load it when verifying a built artifact or diff, when closing a swarm build, or when a generated change touches a trust boundary.
-when_to_use: when a generated diff or artifact is being verified or gated before it ships
+description: Doctrine for the security pass over AI-generated diffs. Load it when a built artifact or diff is verified, when a swarm build is closed, or when a generated change touches a trust boundary.
+when_to_use: when a generated diff or artifact is verified
 ---
 
 # ai-security-carry: the doctrine

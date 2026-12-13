@@ -43,6 +43,13 @@ const TOOLS: &[&str] = &[
     "WebSearch",
     "TodoWrite",
 ];
+/// The agents that may run a security tool, inside a security run. Every other agent with a shell
+/// carries the prohibition. A new security role is one name here and the other sentence in its file.
+const SECURITY_CAPABLE: &[&str] = &["finding-verifier"];
+/// The rule of an agent with a shell outside a security run, carried byte for byte.
+const PROHIBITION: &str = "- **Security tools:** you run outside the scope gate; never execute a security tool for real, not even to test the gate; to observe the gate, feed the command text to the hook through its standard input from a file; if a verification would need a real tool run, skip it and say so.";
+/// The rule of an agent with a shell inside a security run, carried byte for byte.
+const SECURITY_RUN: &str = "- **Security tools:** a security tool may be executed only during a security run, for the finding or the proof you were given, against a target covered by that run's armed scope; never to probe the gate, never outside such a run.";
 
 pub(super) fn check(root: &Path, report: &mut ValidationReport) {
     let Some(paths) = report.record(files::entries(&root.join("agents"))) else {
@@ -65,6 +72,9 @@ pub(super) fn check(root: &Path, report: &mut ValidationReport) {
                 .is_some_and(|stem| stem == agent.name.as_str()),
             format!("{name}: agent name must match its filename"),
         );
+        if let Some(text) = report.text(path) {
+            check_shell_rule(&agent, &text, report);
+        }
         if agents.insert(agent.name.clone(), agent).is_some() {
             report.errors.push(format!("{name}: duplicate agent name"));
         }
@@ -86,11 +96,9 @@ fn check_agent(name: &str, agent: &Agent, root: &Path, report: &mut ValidationRe
         format!("{name}: description required"),
     );
     check_model(name, agent, report);
+    check_tool_list(name, agent, report);
     if let Some(skills) = &agent.skills {
-        let invalid = skills
-            .split(',')
-            .map(str::trim)
-            .filter(|skill| !skill.is_empty())
+        let invalid = files::list(skills)
             .filter(|skill| !root.join("skills").join(skill).join("SKILL.md").is_file())
             .collect::<Vec<_>>();
         report.check(
@@ -103,10 +111,7 @@ fn check_agent(name: &str, agent: &Agent, root: &Path, report: &mut ValidationRe
         ("disallowedTools", &agent.disallowed_tools),
     ] {
         if let Some(tools) = tools {
-            let invalid = tools
-                .split(',')
-                .map(str::trim)
-                .filter(|tool| !tool.is_empty())
+            let invalid = files::list(tools)
                 .filter(|tool| !valid_tool(tool))
                 .collect::<Vec<_>>();
             report.check(
@@ -118,6 +123,42 @@ fn check_agent(name: &str, agent: &Agent, root: &Path, report: &mut ValidationRe
     if let Some(turns) = agent.max_turns {
         report.check(turns > 0, format!("{name}: maxTurns must be positive"));
     }
+}
+
+/// A sealed agent declares its surface. A `tools` that is absent, empty or `*` makes the host hand
+/// the agent the parent's tools, and an inherited surface cannot be checked for a shell.
+fn check_tool_list(name: &str, agent: &Agent, report: &mut ValidationReport) {
+    let explicit = agent
+        .tools
+        .as_deref()
+        .is_some_and(|tools| files::list(tools).any(|tool| tool != "*"));
+    report.check(
+        explicit,
+        format!("{name}: tools must be an explicit, non-empty list of known tool names"),
+    );
+}
+
+/// An agent with a shell carries the rule of its class exactly once.
+fn check_shell_rule(agent: &Agent, text: &str, report: &mut ValidationReport) {
+    let has_shell = agent
+        .tools
+        .as_deref()
+        .is_some_and(|tools| files::list(tools).any(|tool| tool == "Bash"));
+    if !has_shell {
+        return;
+    }
+    let rule = if SECURITY_CAPABLE.contains(&agent.name.as_str()) {
+        SECURITY_RUN
+    } else {
+        PROHIBITION
+    };
+    report.check(
+        text.matches(rule).count() == 1,
+        format!(
+            "{}: an agent with a shell carries this line exactly once: {rule}",
+            agent.name
+        ),
+    );
 }
 
 fn check_model(name: &str, agent: &Agent, report: &mut ValidationReport) {
@@ -161,7 +202,6 @@ fn check_model(name: &str, agent: &Agent, report: &mut ValidationReport) {
 
 fn valid_tool(tool: &str) -> bool {
     TOOLS.contains(&tool)
-        || tool == "*"
         || tool
             .strip_prefix("mcp__")
             .is_some_and(|suffix| !suffix.is_empty())

@@ -32,7 +32,7 @@ The home of **BetterZcode** — an evidence-gated pipeline plugin for ZCode:
 
 - **17 sealed agents** that explore, write, review, verify and sit on a blind council — no agent ever judges its own work, and the orchestrator never holds the pen
 - **6 commands** — `/ohmy-council`, `/ohmy-plan`, `/ohmy-swarm`, `/ohmy-research`, `/ohmy-security`, `/ohmy-redteam`
-- **4 mechanical gates** — hooks that block a success verdict no executed test supports, a report citing a page never fetched, a security finding never reproduced, and attack commands fired without an authorized test/dev scope
+- **5 mechanical gates** — hooks that block a success verdict no executed test supports, a report citing a page never fetched, a security finding never reproduced, attack commands fired without an authorized test/dev scope, and file writes made while the plan of the session is still a draft
 
 **This repository builds the Oh My Zcode plugin.** The plugin assets live in [`plugin/`](plugin/README.md). Version **4.0.0** ships one native package per platform — no Node.js, compiler, or npm install required. The universal package is also live, with one marketplace URL for all supported machines and a Node.js 22+ requirement.
 
@@ -89,7 +89,7 @@ PASS requires a matched successful check and unchanged source/artifact fingerpri
 | `src/` | Rust hooks, scope MCP server, and validator |
 | `xtask/` | platform packaging and quality checks |
 | `marketplace.json` | the source marketplace entry |
-| `test_gate.mjs` | dev tooling — integration tests of all four gates |
+| `test_gate.mjs` | dev tooling — integration tests of all five gates |
 | `test_proof_gate*.mjs` | regression tests for results, freshness and artifact identity |
 | [`docs/rust-development.md`](docs/rust-development.md) | build, validate, test, and package the native runtime |
 

@@ -53,7 +53,7 @@ Since v2 the authorization is armed by running this command itself with the targ
 
 Targets contract (identical to the gate's): a host written WITHOUT port authorizes the host on ANY port; a target WITH a port (`localhost:3000`) authorizes ONLY that port, never another.
 
-Then verify: call the `get_scope` tool (the plugin's MCP scope server). It answers `armed: true` with `targets`, `env`, `granted_at`, `expires_at` and `source`, or `armed: false` with a `hint`. Copy the returned state verbatim into the run's frozen record `.oh-my-zcode/security/<YYYYMMDD-HHMM>_<slug>_<session8>/scope.json` (targets, env, window, the derivation rule and the user's confirmation quoted verbatim).
+Then verify: call the `get_scope` tool (the plugin's MCP scope server). It answers `armed: true` with `targets`, `env`, `granted_at`, `expires_at` and `source`, or `armed: false` with a `hint`. Copy the returned state verbatim into the run's frozen record `.oh-my-zcode/security/<YYYYMMDD-HHMM>_<slug>_<session8>/scope.json` (targets, env, window, the derivation rule and the user's confirmation quoted verbatim). <session8> is the eight characters after `sess_` in the session id; the model reads its id in `ZCODE_SESSION_ID`, the Bash tool's environment, for example with `echo "$ZCODE_SESSION_ID"`.
 
 If `get_scope` answers `armed: false`, the scope file is not where the server reads it, is not a valid scope document, or its window is not open at this instant. If it answers neither — an error — the call itself failed. Either way: stop and resolve; do not proceed, do not re-arm, do not work around. The `hint` of the unarmed answer says how a scope gets armed; it is not an instruction for this moment.
 

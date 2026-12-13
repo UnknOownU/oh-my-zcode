@@ -28,7 +28,7 @@
     - [/ohmy-research](#ohmy-research)
     - [/ohmy-security](#ohmy-security)
     - [/ohmy-redteam](#ohmy-redteam)
-  - [Les quatre gates](#les-quatre-gates)
+  - [Les cinq gates](#les-cinq-gates)
 - [Intégrations](#intégrations)
   - [Dépendances et réseau](#dépendances-et-réseau)
   - [Hooks](#hooks)
@@ -51,7 +51,7 @@
 Un agent écrit « terminé » et vous le croyez. Ce plugin lui demande de le prouver :
 
 - **Rôles séparés** — l'agent qui écrit n'est jamais celui qui juge. Les rédacteurs produisent, les critiques jugent, les vérificateurs exécutent. Dix-sept agents, chacun avec une mission précise.
-- **Gates natives** — quatre hooks Rust interceptent la session. Un `VERDICT: PASS` non prouvé, une citation d'une page jamais récupérée, une faille jamais reproduite ou une commande d'attaque hors périmètre sont **bloqués mécaniquement**. Les gates lisent ce qui s'est réellement exécuté, pas ce que l'agent affirme.
+- **Gates natives** — cinq hooks Rust interceptent la session. Un `VERDICT: PASS` non prouvé, une citation d'une page jamais récupérée, une faille jamais reproduite, une commande d'attaque hors périmètre ou un fichier écrit alors que le plan de la session est encore un brouillon sont **bloqués mécaniquement**. Les gates lisent ce qui s'est réellement exécuté, pas ce que l'agent affirme.
 - **Tout est sur disque** — chaque exécution laisse ses preuves : plans, rapports et journaux de preuve. Chacun peut vérifier une affirmation après coup.
 
 Le plugin couvre tout le cycle d'une tâche : évaluer une idée, la planifier, la construire, faire des recherches et tester sa sécurité — chaque étape a son pipeline et sa gate.
@@ -130,6 +130,8 @@ Trois parcours indépendants sont aussi disponibles :
 - `/ohmy-redteam` — une chaîne d'attaque complète sur une application qui vous appartient
 
 Chaque commande fonctionne seule ; le parcours ci-dessus est le flux naturel. Le hook `SessionStart` injecte la doctrine dans chaque session : les règles s'appliquent même sans commande.
+
+`/ohmy-plan` et `/ohmy-swarm` existent aussi en tant que skills, `ohmy-plan` et `ohmy-swarm` : le modèle en charge une quand vous demandez en termes simples un plan ou une construction, et un message qui commence par `!plan` ou `!swarm` en démarre une sans commande à barre oblique. L'hôte n'annonce une skill avec sa description que si `description` et `when_to_use` tiennent ensemble en 250 caractères ; quand une session montre des noms de skills sans description, le lot annoncé a dépassé le `skills.metadataBudget` de l'hôte (20 000 par défaut), une clé de `~/.zcode/cli/config.json` sous `skills` — lu dans les sources de l'hôte à v4.0.0 le 2026-11-29.
 
 ### Les six commandes
 
@@ -211,7 +213,7 @@ Le cadre est un garde-fou, pas un oracle d'autorisation : les hooks voient les c
 
 La gate textuelle ferme les familles qu'elle nomme dans [exécution avec périmètre](docs/scoped-execution.md), à la section « Known limits of the text gate » ; ces familles restent ouvertes tant que la garde au niveau de l'exécution n'est pas installée ; une fois installée, celle-ci ferme un lancement par le nom nu de l'outil, et non un lancement dans un conteneur ou dans WSL, ni derrière un `PATH` qui place le vrai répertoire avant celui de la garde ou en retire celui de la garde, ni par un chemin vers le vrai fichier.
 
-### Les quatre gates
+### Les cinq gates
 
 | Gate | Événement | Refuse |
 |---|---|---|
@@ -219,8 +221,11 @@ La gate textuelle ferme les familles qu'elle nomme dans [exécution avec périm�
 | **Citation** | `Stop` | `SOURCES: VERIFIED` citant une URL jamais récupérée pendant cette session (un échec de récupération ne compte jamais) |
 | **Findings** | `Stop` | `FINDINGS: VERIFIED` sans résultat attendu correspondant et fingerprint d'artefact récent pendant ce tour |
 | **Scope** | `PreToolUse` | les invocations d'attaque reconnues sans scope valide ; les formes d'exécution ou cibles non prises en charge ; les cibles déclarées hors périmètre ; les dispatches balisés sans URL explicitement autorisées |
+| **Plan** | `PreToolUse` (`Write`, `Edit`) | un fichier écrit hors de `.oh-my-zcode/` tant qu'un dossier de plan de la session contient un `plan.md` qui n'est pas PLAN READY |
 
 Détails des preuves, assertions sur les sorties attendues, artefacts construits et limites de l'hôte : [contrat de preuve](docs/proof.md). Formes de commandes prises en charge et identité des ressources citées : [exécution avec périmètre](docs/scoped-execution.md).
+
+La gate de plan est un garde-fou sur les appels `Write` et `Edit` du modèle lui-même, pas une frontière de sécurité : elle ne voit aucun autre moyen d'écrire un fichier — le shell, que la gate de scope lit ; les sous-agents, où aucun hook de plugin ne s'exécute ; un outil REPL, de workflow ou MCP que détient la session ; ou le hook d'un autre plugin qui réécrit le chemin après la décision de cette gate.
 
 ## Intégrations
 
@@ -250,10 +255,12 @@ ZCode lit les déclarations des hooks au démarrage. Après installation ou mise
 | `PostToolUse` (matchers de récupération/recherche Web) | enregistre les sources récupérées |
 | `PreToolUse` (`Bash`) | vérifie le scope et démarre la capture de preuve |
 | `PreToolUse` (`Agent`, `Task`) | enregistre les dispatches délégués |
+| `PreToolUse` (`Write`, `Edit`) | la gate de plan : refuse une écriture hors de `.oh-my-zcode/` tant qu'un plan de la session n'est pas PLAN READY |
+| `UserPromptSubmit` | démarre le pipeline depuis un message qui commence par `!plan` ou `!swarm` |
 | `Stop` | applique les gates de preuve, de citation et de constat avant toute conclusion |
 | `PostToolUseFailure` (`Bash`) | enregistre les commandes échouées |
 
-À partir de ZCode v3.17.1, les hooks `scope` et `dispatch` échouent en mode fermé (*fail closed*) : ils déclarent `onError: "deny"`, si bien que lorsque l'un de ces hooks échoue lui-même (code de sortie non nul, dépassement de délai ou sortie illisible par l'hôte), l'hôte bloque l'appel d'outil au lieu de poursuivre. Le plugin ne déclare aucune version minimale d'hôte ; sur un hôte antérieur à v3.17.1, le champ n'existe pas et cette garantie ne s'applique pas. Les six hooks enregistreurs — `proof_start`, `evidence`, `sources`, `session_start`, `stop` et `evidence_failure` — ne portent pas d'`onError` : ils conservent le comportement par défaut de l'hôte, et la défaillance de l'un d'eux ne bloque rien.
+À partir de ZCode v3.17.1, les hooks `scope`, `dispatch` et de la gate de plan échouent en mode fermé (*fail closed*) : ils déclarent `onError: "deny"`, si bien que lorsque l'un de ces hooks échoue lui-même (code de sortie non nul, dépassement de délai ou sortie illisible par l'hôte), l'hôte bloque l'appel d'outil au lieu de poursuivre. Le plugin ne déclare aucune version minimale d'hôte ; sur un hôte antérieur à v3.17.1, le champ n'existe pas et cette garantie ne s'applique pas. Les six hooks enregistreurs — `proof_start`, `evidence`, `sources`, `session_start`, `stop` et `evidence_failure` — ne portent pas d'`onError` : ils conservent le comportement par défaut de l'hôte, et la défaillance de l'un d'eux ne bloque rien.
 
 Si un empaqueteur officiel a supprimé le bit exécutable, le lanceur restaure `chmod +x` sur le binaire POSIX sélectionné. Il ne modifie que les permissions locales et ne télécharge aucun remplacement.
 
@@ -338,7 +345,7 @@ Le plugin installé contient les surfaces publiques suivantes :
 | `.zcode-plugin/plugin.json` | métadonnées du plugin et déclarations MCP |
 | `agents/` | 17 rôles et leur frontmatter ZAI Coding Plan |
 | `commands/` | six commandes slash |
-| `skills/` | six skills de pipeline et de revue |
+| `skills/` | huit skills de pipeline et de revue |
 | `hooks/hooks.json` | matchers de hooks de l'hôte et appels au lanceur |
 | `bin/` | lanceur Node, cinq binaires de plateforme et le shim de garde d'exécution Windows (`oh-my-zcode-guard.exe`) fournis dans l'archive 4.0.0 |
 | `docs/brand/` | bannière et icône Oh My Zcode |

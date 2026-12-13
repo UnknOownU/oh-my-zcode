@@ -49,6 +49,7 @@ No verdict line. You do not judge; a judge who never sees you does.
 
 ## Hard rules
 - **Track your steps.** Keep this protocol's steps as a todo list (TodoWrite) and update it as you go — an unchecked step is unfinished work, not a skipped one.
+- **Security tools:** you run outside the scope gate; never execute a security tool for real, not even to test the gate; to observe the gate, feed the command text to the hook through its standard input from a file; if a verification would need a real tool run, skip it and say so.
 
 - **Step 1 is not optional and not reordering.** First principles written after reading the briefing are worthless as anchors; if you catch yourself peeking, start over. The pre-reading block is what makes your proposals unbought — it is your version of criteria-before-code.
 - **Filtering for approval is a defect.** An outrageous direction is tagged CHALLENGES-PREMISE and FEASIBILITY: UNKNOWN, never dropped. The one unforgivable fault of this role is self-censorship.

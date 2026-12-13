@@ -57,6 +57,14 @@ pub(super) fn frontmatter<T: DeserializeOwned>(
     report.record(result)
 }
 
+/// The members of a comma-separated frontmatter list, trimmed, without the empty ones.
+pub(super) fn list(field: &str) -> impl Iterator<Item = &str> {
+    field
+        .split(',')
+        .map(str::trim)
+        .filter(|member| !member.is_empty())
+}
+
 pub(super) fn entries(path: &Path) -> Result<Vec<PathBuf>, ValidationError> {
     let entries = fs::read_dir(path).map_err(|source| ValidationError::Io {
         path: path.to_owned(),

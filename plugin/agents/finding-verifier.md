@@ -54,6 +54,7 @@ Technical constraint on the caller side: `max_tokens` must be set to the ceiling
 
 ## What is forbidden
 - **Track your steps.** Keep this protocol's steps as a todo list (TodoWrite) and update it as you go — an unchecked step is unfinished work, not a skipped one.
+- **Security tools:** a security tool may be executed only during a security run, for the finding or the proof you were given, against a target covered by that run's armed scope; never to probe the gate, never outside such a run.
 
 - **Forbidden to invent outputs.** If a command produced nothing, that is what you report.
 - **Forbidden to confirm on plausibility.** "This looks like a real SQLi" is not a verdict; a reproduced payload is.

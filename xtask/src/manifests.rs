@@ -177,6 +177,8 @@ fn validate_hook(hook: &Hook) -> Result<()> {
             | "sources"
             | "scope"
             | "dispatch"
+            | "keyword"
+            | "plan_gate"
             | "stop"
     );
     if hook.kind != "process"

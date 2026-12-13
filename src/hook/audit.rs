@@ -50,6 +50,9 @@ pub(super) enum Entry {
         tool: String,
         query: String,
     },
+    Keyword {
+        keyword: String,
+    },
     ScopeBlock {
         reason: String,
         command: String,
@@ -75,6 +78,13 @@ pub(super) enum Entry {
     },
     DispatchPass {
         prompt: String,
+    },
+    PlanBlock {
+        reason: String,
+        path: String,
+    },
+    PlanPass {
+        path: String,
     },
     GateBlock {
         reason: String,

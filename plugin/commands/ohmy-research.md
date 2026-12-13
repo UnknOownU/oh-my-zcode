@@ -60,7 +60,7 @@ The asymmetry is deliberate: a false refutation costs one abandoned path, a fals
 
 ## Step 4: Dispatch `draft-writer`
 
-At the **project root**, create `.oh-my-zcode/research/<YYYYMMDD-HHMM>_<slug>_<session8>/` (where `<slug>` is three or four words from the Question and `<session8>` is the first 8 characters of the session id). Then delegate to `draft-writer`: pass it the folder path, the four framing parts, and the axes' notes — each claim with its source URL and a verbatim quote. It writes `report.md` there and answers with ARTIFACT / CONFIDENCE.
+At the **project root**, create `.oh-my-zcode/research/<YYYYMMDD-HHMM>_<slug>_<session8>/` (where `<slug>` is three or four words from the Question). <session8> is the eight characters after `sess_` in the session id; the model reads its id in `ZCODE_SESSION_ID`, the Bash tool's environment, for example with `echo "$ZCODE_SESSION_ID"`. Then delegate to `draft-writer`: pass it the folder path, the four framing parts, and the axes' notes — each claim with its source URL and a verbatim quote. It writes `report.md` there and answers with ARTIFACT / CONFIDENCE.
 
 **You never write or edit the report yourself.** If the draft is wrong, that is a finding for the verifier (step 5) or a new draft-writer dispatch with the corrections to apply.
 

@@ -156,4 +156,6 @@ the only model to have approved broken code); never an alias name (fake diversit
 └── report.md       verdicts, convergence, minority views, proposals, divergence
 ```
 
+<session8> is the eight characters after `sess_` in the session id; the model reads its id in `ZCODE_SESSION_ID`, the Bash tool's environment, for example with `echo "$ZCODE_SESSION_ID"`.
+
 The council writes no evidence log — there is nothing to gate. The two files are the run.

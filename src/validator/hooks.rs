@@ -51,7 +51,7 @@ const SYNCHRONOUS: &[&str] = &[
     "PermissionRequest",
     "Stop",
 ];
-const FAIL_CLOSED: &[&str] = &["scope", "dispatch"];
+const FAIL_CLOSED: &[&str] = &["scope", "dispatch", "plan_gate"];
 
 struct Binding {
     event: &'static str,
@@ -76,6 +76,11 @@ const REQUIRED: &[Binding] = &[
         handlers: &["dispatch"],
     },
     Binding {
+        event: "PreToolUse",
+        matcher: Some("Write|Edit"),
+        handlers: &["plan_gate"],
+    },
+    Binding {
         event: "PostToolUse",
         matcher: Some("Bash"),
         handlers: &["evidence"],
@@ -94,6 +99,11 @@ const REQUIRED: &[Binding] = &[
         event: "Stop",
         matcher: None,
         handlers: &["stop"],
+    },
+    Binding {
+        event: "UserPromptSubmit",
+        matcher: None,
+        handlers: &["keyword"],
     },
 ];
 
@@ -132,7 +142,10 @@ fn check_topology(
     let count: usize = document.hooks.values().map(Vec::len).sum();
     report.check(
         count == REQUIRED.len(),
-        "hooks.json: exactly seven required groups must be registered",
+        format!(
+            "hooks.json: exactly {} required groups must be registered",
+            REQUIRED.len()
+        ),
     );
     for binding in REQUIRED {
         let matches = document

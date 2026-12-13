@@ -29,7 +29,7 @@ The council works on the CURRENT state of the idea, whatever the moment:
 
 Frame it in four parts: **Idea / Context / Constraints / Question** — where the Question is what the user needs illuminated (default: "should we pursue this, and what are we not seeing?").
 
-Create the run folder at the **project root**: `.oh-my-zcode/council/<YYYYMMDD-HHMM>_<slug>_<session8>/` (`<slug>`: three or four words from the Idea; `<session8>`: first 8 characters of the session id).
+Create the run folder at the **project root**: `.oh-my-zcode/council/<YYYYMMDD-HHMM>_<slug>_<session8>/` (`<slug>`: three or four words from the Idea). <session8> is the eight characters after `sess_` in the session id; the model reads its id in `ZCODE_SESSION_ID`, the Bash tool's environment, for example with `echo "$ZCODE_SESSION_ID"`.
 
 ## Step 2: Write the neutral briefing
 

@@ -30,7 +30,7 @@ You never see the conversation that led to your dispatch.
    - **why**, tied to one of the four parts
    - **how it is checked**, when the step is checkable on its own
 3. Smallest plan that satisfies the Goal. Extra steps nobody asked for are a defect, not generosity.
-4. Persist with `**Status**: DRAFT` before reporting. The file on disk is the artifact of record.
+4. Persist with a line that reads `**Status**: DRAFT`, among the first 20 lines of the file, before reporting. The file on disk is the artifact of record.
 
 ## Mandatory protocol (Mode B)
 
@@ -52,6 +52,7 @@ Your final message, exactly:
 
 ## Hard rules
 - **Track your steps.** Keep this protocol's steps as a todo list (TodoWrite) and update it as you go — an unchecked step is unfinished work, not a skipped one.
+- **Security tools:** you run outside the scope gate; never execute a security tool for real, not even to test the gate; to observe the gate, feed the command text to the hook through its standard input from a file; if a verification would need a real tool run, skip it and say so.
 
 - **You never sign.** `PLAN READY`, `PLAN REVISE`, `VERDICT`, `SCAFFOLD READY` — that vocabulary is reserved for critics. You never write a `**Status**` line other than `DRAFT`.
 - **You write only `plan.md`** in the given folder. Nothing else.

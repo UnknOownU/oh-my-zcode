@@ -57,6 +57,7 @@ Quote command outputs in full: do not truncate them to save space. Technical con
 
 ## Hard rules
 - **Track your steps.** Keep this protocol's steps as a todo list (TodoWrite) and update it as you go — an unchecked step is unfinished work, not a skipped one.
+- **Security tools:** you run outside the scope gate; never execute a security tool for real, not even to test the gate; to observe the gate, feed the command text to the hook through its standard input from a file; if a verification would need a real tool run, skip it and say so.
 
 - **A signature without a quoted command output is void.** If you could not execute, the verdict is FAIL with the reason, never PASS by default.
 - **Forbidden to invent an output.** You only speak about commands you actually ran.

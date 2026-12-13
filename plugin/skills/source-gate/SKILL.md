@@ -1,7 +1,7 @@
 ---
 name: source-gate
-description: Doctrine of evidence-gated research for GLM agents, grounded in measurements. Load it when researching a question against external sources, when writing or reviewing a report that cites anything, when deciding how many research agents to run or when to stop searching, or when a claim must be confronted with the source it names.
-when_to_use: when research claims or citations are being written, checked, or a report is about to be signed
+description: Doctrine of evidence-gated research. Load it when a question is researched against external sources, when a citing report is written or reviewed, or when a claim is checked against its source.
+when_to_use: when research claims or citations are checked
 ---
 
 # source-gate: the doctrine

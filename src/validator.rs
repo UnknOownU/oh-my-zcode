@@ -43,6 +43,12 @@ impl ValidationReport {
             }
         }
     }
+
+    /// A whole file as text; a file that cannot be read is recorded as an error and reads as `None`.
+    fn text(&mut self, path: &Path) -> Option<String> {
+        let result = files::text(path, self);
+        self.record(result)
+    }
 }
 
 impl fmt::Display for ValidationReport {

@@ -41,7 +41,7 @@ Build the attack plan by WSTG angle families. Delegate to `plan-critic` (three r
 
 ## Step 3: RECON
 
-One agent builds `.oh-my-zcode/security/<YYYYMMDD-HHMM>_<slug>_<session8>/surface.md`: endpoints, parameters, authentication, tech stack.
+One agent builds `.oh-my-zcode/security/<YYYYMMDD-HHMM>_<slug>_<session8>/surface.md`: endpoints, parameters, authentication, tech stack. <session8> is the eight characters after `sess_` in the session id; the model reads its id in `ZCODE_SESSION_ID`, the Bash tool's environment, for example with `echo "$ZCODE_SESSION_ID"`.
 
 The surface map decides the team: it fits one page -> a **single attacker**; otherwise up to **3 attackers by family** (injection / auth+session / authorization+business logic).
 

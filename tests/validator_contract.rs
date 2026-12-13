@@ -32,16 +32,17 @@ fn fixture() -> Result<TempDir, Box<dyn std::error::Error>> {
         "hooks/hooks.json",
         r#"{"hooks":{
       "SessionStart":[{"matcher":"startup|clear|compact","hooks":[{"type":"process","command":"${ZCODE_PLUGIN_ROOT}/bin/oh-my-zcode","args":["hook","session_start"],"timeoutMs":5000}]}],
-      "PreToolUse":[{"matcher":"Bash","hooks":[{"type":"process","command":"${ZCODE_PLUGIN_ROOT}/bin/oh-my-zcode","args":["hook","scope"],"timeoutMs":5000,"onError":"deny"},{"type":"process","command":"${ZCODE_PLUGIN_ROOT}/bin/oh-my-zcode","args":["hook","proof_start"],"timeoutMs":5000}]},{"matcher":"Agent|Task","hooks":[{"type":"process","command":"${ZCODE_PLUGIN_ROOT}/bin/oh-my-zcode","args":["hook","dispatch"],"timeoutMs":5000,"onError":"deny"}]}],
+      "PreToolUse":[{"matcher":"Bash","hooks":[{"type":"process","command":"${ZCODE_PLUGIN_ROOT}/bin/oh-my-zcode","args":["hook","scope"],"timeoutMs":5000,"onError":"deny"},{"type":"process","command":"${ZCODE_PLUGIN_ROOT}/bin/oh-my-zcode","args":["hook","proof_start"],"timeoutMs":5000}]},{"matcher":"Agent|Task","hooks":[{"type":"process","command":"${ZCODE_PLUGIN_ROOT}/bin/oh-my-zcode","args":["hook","dispatch"],"timeoutMs":5000,"onError":"deny"}]},{"matcher":"Write|Edit","hooks":[{"type":"process","command":"${ZCODE_PLUGIN_ROOT}/bin/oh-my-zcode","args":["hook","plan_gate"],"timeoutMs":5000,"onError":"deny"}]}],
       "PostToolUse":[{"matcher":"Bash","hooks":[{"type":"process","command":"${ZCODE_PLUGIN_ROOT}/bin/oh-my-zcode","args":["hook","evidence"],"timeoutMs":5000}]},{"matcher":"WebFetch|WebSearch|webReader|webSearchPrime|web_reader|web_search_prime","hooks":[{"type":"process","command":"${ZCODE_PLUGIN_ROOT}/bin/oh-my-zcode","args":["hook","sources"],"timeoutMs":5000}]}],
       "PostToolUseFailure":[{"matcher":"Bash","hooks":[{"type":"process","command":"${ZCODE_PLUGIN_ROOT}/bin/oh-my-zcode","args":["hook","evidence_failure"],"timeoutMs":5000}]}],
-      "Stop":[{"hooks":[{"type":"process","command":"${ZCODE_PLUGIN_ROOT}/bin/oh-my-zcode","args":["hook","stop"],"timeoutMs":8000}]}]
+      "Stop":[{"hooks":[{"type":"process","command":"${ZCODE_PLUGIN_ROOT}/bin/oh-my-zcode","args":["hook","stop"],"timeoutMs":8000}]}],
+      "UserPromptSubmit":[{"hooks":[{"type":"process","command":"${ZCODE_PLUGIN_ROOT}/bin/oh-my-zcode","args":["hook","keyword"],"timeoutMs":5000}]}]
     }}"#,
     )?;
     write(
         temp.path(),
         "agents/ohmy-builder.md",
-        "---\nname: ohmy-builder\ndescription: |\n  Builds tested artifacts.\n  Keeps evidence.\nmodel: account:test/GLM-5.4\nthoughtLevel: max\nmaxTurns: 40\n---\nBody\n",
+        "---\nname: ohmy-builder\ndescription: |\n  Builds tested artifacts.\n  Keeps evidence.\nmodel: account:test/GLM-5.4\nthoughtLevel: max\ntools: Read, TodoWrite\nmaxTurns: 40\n---\nBody\n",
     )?;
     write(
         temp.path(),
@@ -53,12 +54,28 @@ fn fixture() -> Result<TempDir, Box<dyn std::error::Error>> {
         "skills/build/SKILL.md",
         "---\nname: build\ndescription: Build\n---\nBody\n",
     )?;
+    twins(temp.path())?;
     write(
         temp.path(),
         "README.md",
         "| | Agent | Role | Model / Effort |\n|---|---|---|---|\n| B | `ohmy-builder` | builds | `glm-5.4` / max |\n",
     )?;
     Ok(temp)
+}
+
+/// A twin pair of the fixture: a command that declares the skill of its own name, and the skill.
+/// The command `build` and the skill `build` are not a pair: the command declares no skill.
+fn twins(root: &Path) -> std::io::Result<()> {
+    write(
+        root,
+        "commands/ohmy-plan.md",
+        "---\ndescription: Plan\nskills: ohmy-plan\n---\n\nFollow the skill `ohmy-plan` with this request: $ARGUMENTS\n",
+    )?;
+    write(
+        root,
+        "skills/ohmy-plan/SKILL.md",
+        "---\nname: ohmy-plan\ndescription: Plan\n---\nBody\n",
+    )
 }
 
 #[test]
@@ -307,5 +324,197 @@ fn unmeasured_pin_is_reported_and_still_valid() -> Result<(), Box<dyn std::error
         "expected unmeasured-lineup warning, got: {:?}",
         report.warnings
     );
+    Ok(())
+}
+
+/// An agent file of the real plugin tree, read for the rule line it carries.
+fn real_agent(name: &str) -> Result<String, Box<dyn std::error::Error>> {
+    Ok(fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("plugin/agents/{name}.md")),
+    )?)
+}
+
+/// The rule line of a class, read from a real agent of that class.
+fn rule_of(name: &str) -> Result<String, Box<dyn std::error::Error>> {
+    let text = real_agent(name)?;
+    let line = text
+        .lines()
+        .find(|line| line.starts_with("- **Security tools:**"))
+        .ok_or("the rule line of a class")?;
+    Ok(format!("{line}\n"))
+}
+
+/// An agent file: the fixture's frontmatter with another `tools` line and another body.
+fn agent_file(tools: &str, body: &str) -> String {
+    format!(
+        "---\nname: ohmy-builder\ndescription: Build\nmodel: account:test/GLM-5.4\nthoughtLevel: max\n{tools}maxTurns: 40\n---\n{body}"
+    )
+}
+
+#[test]
+fn an_agent_declares_an_explicit_tool_list() -> Result<(), Box<dyn std::error::Error>> {
+    // Given the three frontmatters the host reads as "inherit the parent's tools".
+    for tools in ["", "tools:\n", "tools: \"*\"\n"] {
+        let temp = fixture()?;
+        write(
+            temp.path(),
+            "agents/ohmy-builder.md",
+            &agent_file(tools, "Body\n"),
+        )?;
+        // When the agent is validated.
+        let report = validate(temp.path(), false)?;
+        // Then it fails, and one message says why.
+        assert!(
+            report
+                .errors
+                .iter()
+                .any(|error| error.contains("tools must be an explicit, non-empty list")),
+            "{tools:?}: {report}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn an_agent_with_a_shell_carries_the_rule_of_its_class_exactly_once()
+-> Result<(), Box<dyn std::error::Error>> {
+    // Given the rule lines of the two classes, read from the real agents.
+    let prohibition = rule_of("builder")?;
+    let security_run = rule_of("finding-verifier")?;
+    let twice = format!("{prohibition}{prohibition}");
+    let cases: [(&str, &str, bool); 5] = [
+        ("tools: Read, Bash\n", "Body\n", false),
+        ("tools: Read, TodoWrite\n", "Body\n", true),
+        ("tools: Read, Bash\n", &prohibition, true),
+        ("tools: Read, Bash\n", &twice, false),
+        ("tools: Read, Bash\n", &security_run, false),
+    ];
+    for (tools, body, valid) in cases {
+        let temp = fixture()?;
+        write(
+            temp.path(),
+            "agents/ohmy-builder.md",
+            &agent_file(tools, body),
+        )?;
+        // When the agent is validated.
+        let report = validate(temp.path(), false)?;
+        // Then a shell without its class's line, or with it twice, or with the other class's, fails;
+        // an agent without a shell carries no rule.
+        assert_eq!(report.is_valid(), valid, "{report}");
+    }
+    Ok(())
+}
+
+#[test]
+fn the_security_run_sentence_belongs_to_the_agent_the_table_names()
+-> Result<(), Box<dyn std::error::Error>> {
+    // Given the rule lines of the two classes, read from the real agents.
+    let prohibition = rule_of("builder")?;
+    let security_run = rule_of("finding-verifier")?;
+    for (name, rule, valid) in [
+        ("finding-verifier", &security_run, true),
+        ("finding-verifier", &prohibition, false),
+        ("verifier", &prohibition, true),
+        ("verifier", &security_run, false),
+    ] {
+        let temp = fixture()?;
+        write(
+            temp.path(),
+            &format!("agents/{name}.md"),
+            &format!(
+                "---\nname: {name}\ndescription: Re-executes\nmodel: account:test/GLM-5.4\nthoughtLevel: max\ntools: Read, Bash\n---\n{rule}"
+            ),
+        )?;
+        // When the tree is validated.
+        let report = validate(temp.path(), false)?;
+        // Then the table alone decides the class.
+        assert_eq!(report.is_valid(), valid, "{name}: {report}");
+    }
+    Ok(())
+}
+
+#[test]
+fn a_command_that_declares_its_own_skill_holds_no_protocol()
+-> Result<(), Box<dyn std::error::Error>> {
+    const COMMAND: &str = "commands/ohmy-plan.md";
+    const TWIN: &str = "---\ndescription: Plan\nskills: ohmy-plan\n---\n\nFollow the skill `ohmy-plan` with this request: $ARGUMENTS\n";
+    let holds_no_protocol = |report: &oh_my_zcode::validator::ValidationReport| {
+        report
+            .errors
+            .iter()
+            .any(|error| error.contains("holds no protocol"))
+    };
+    // Given the twin command and its skill: valid (the fixture asserts it).
+    // When the delegation line gains a second line, or loses one byte of itself.
+    for body in [
+        "Follow the skill `ohmy-plan` with this request: $ARGUMENTS\nA protocol grows here.\n",
+        "Follow the skill `ohmy-plan` with this request.\n",
+    ] {
+        let temp = fixture()?;
+        let frontmatter = TWIN.split("\n\n").next().ok_or("frontmatter")?;
+        write(temp.path(), COMMAND, &format!("{frontmatter}\n\n{body}"))?;
+        let report = validate(temp.path(), false)?;
+        // Then the tree fails.
+        assert!(holds_no_protocol(&report), "{report}");
+    }
+    // When the command no longer declares the skill, it is no twin: its body is free.
+    let temp = fixture()?;
+    write(
+        temp.path(),
+        COMMAND,
+        "---\ndescription: Plan\n---\nA protocol of its own.\n",
+    )?;
+    assert!(validate(temp.path(), false)?.is_valid());
+    // When the declared skill is missing, the tree fails.
+    let temp = fixture()?;
+    fs::remove_dir_all(temp.path().join("skills/ohmy-plan"))?;
+    let report = validate(temp.path(), false)?;
+    assert!(
+        report
+            .errors
+            .iter()
+            .any(|error| error.contains("is missing")),
+        "{report}"
+    );
+    Ok(())
+}
+
+#[test]
+fn a_document_that_uses_session8_carries_its_definition() -> Result<(), Box<dyn std::error::Error>>
+{
+    // Given a document of the plugin that uses the placeholder without its one definition.
+    let temp = fixture()?;
+    write(
+        temp.path(),
+        "docs/note.md",
+        "Under <session8>/ the run keeps its files.\n",
+    )?;
+    let report = validate(temp.path(), false)?;
+    assert!(
+        report
+            .errors
+            .iter()
+            .any(|error| error.contains("uses <session8> without carrying its one definition")),
+        "{report}"
+    );
+    // When it carries the sentence the real documents carry, read from a real agent command.
+    let command = fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("plugin/commands/ohmy-security.md"),
+    )?;
+    let definition = command
+        .lines()
+        .find(|line| line.contains("<session8> is the eight characters after"))
+        .ok_or("the definition in a real document")?;
+    let sentence = definition
+        .split(". ")
+        .find(|part| part.starts_with("<session8> is"))
+        .ok_or("the sentence")?;
+    write(
+        temp.path(),
+        "docs/note.md",
+        &format!("Under <session8>/ the run keeps its files. {sentence}.\n"),
+    )?;
+    // Then the tree is valid again.
+    assert!(validate(temp.path(), false)?.is_valid());
     Ok(())
 }

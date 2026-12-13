@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 use std::path::PathBuf;
 
-const DOCTRINE: &str = "Evidence-gated pipeline active. Three sealed roles: the Builder writes, the Reviewer judges in a fresh context, the Verifier proves by executing. Whoever produces an artifact never signs its own verdict. Before implementation, have plan-critic check the plan against the codebase. Before signing, run the deciding command in this session after the last edit. PASS requires the expected exit/output and unchanged source/artifact fingerprints before execution, after execution and at verdict. See docs/proof.md. End a verdict with VERDICT: PASS or VERDICT: FAIL alone on its final line. Set max_tokens to 131072 for roles returning a verdict. Research requires opening and reading every cited source; only then sign SOURCES: VERIFIED. Reproduce every security finding before signing FINDINGS: VERIFIED. Retries do not authorize unsupported claims. You are not multimodal: when an image reaches you and you cannot see it, never dead-end — copy it under .oh-my-zcode/images/<session8>/ (the attachment path, or the newest file in this session's image-cache subfolder), then dispatch vision with the path and the question, and answer from its description.";
+const DOCTRINE: &str = "Evidence-gated pipeline active. Three sealed roles: the Builder writes, the Reviewer judges in a fresh context, the Verifier proves by executing. Whoever produces an artifact never signs its own verdict. The pipeline also starts without a slash command: a message that opens with !plan or !swarm is a request to run the ohmy-plan or ohmy-swarm skill, and a request in plain words for a plan or for a pipeline run is answered by loading that skill and following it. Before implementation, have plan-critic check the plan against the codebase. Before signing, run the deciding command in this session after the last edit. PASS requires the expected exit/output and unchanged source/artifact fingerprints before execution, after execution and at verdict. See docs/proof.md. End a verdict with VERDICT: PASS or VERDICT: FAIL alone on its final line. Set max_tokens to 131072 for roles returning a verdict. Research requires opening and reading every cited source; only then sign SOURCES: VERIFIED. Reproduce every security finding before signing FINDINGS: VERIFIED. Retries do not authorize unsupported claims. You are not multimodal: when an image reaches you and you cannot see it, never dead-end — copy it under .oh-my-zcode/images/<session8>/ (the attachment path, or the newest file in this session's image-cache subfolder), then dispatch vision with the path and the question, and answer from its description. <session8> is the eight characters after `sess_` in the session id; the model reads its id in `ZCODE_SESSION_ID`, the Bash tool's environment, for example with `echo \"$ZCODE_SESSION_ID\"`.";
 
 #[derive(Debug, Default, Deserialize)]
 pub(super) struct Context {
@@ -86,6 +86,20 @@ struct SessionContext {
     additional_context: String,
 }
 
+/// The output of a hook that injects a context and refuses nothing: the one shape the host reads
+/// for `SessionStart` and `UserPromptSubmit`.
+pub(super) fn context(
+    hook_event_name: &'static str,
+    additional_context: impl Into<String>,
+) -> Result<Option<String>, HookError> {
+    output(&SessionOutput {
+        hook_specific_output: SessionContext {
+            hook_event_name,
+            additional_context: additional_context.into(),
+        },
+    })
+}
+
 pub(super) fn session_start(input: &[u8]) -> Result<Option<String>, HookError> {
     let event: SessionEvent = serde_json::from_slice(input)?;
     audit::record(
@@ -103,12 +117,7 @@ pub(super) fn session_start(input: &[u8]) -> Result<Option<String>, HookError> {
         additional_context.push(' ');
         additional_context.push_str(&notice);
     }
-    output(&SessionOutput {
-        hook_specific_output: SessionContext {
-            hook_event_name: "SessionStart",
-            additional_context,
-        },
-    })
+    context("SessionStart", additional_context)
 }
 
 pub(super) fn proof_start(input: &[u8]) -> Result<Option<String>, HookError> {

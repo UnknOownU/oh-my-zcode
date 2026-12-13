@@ -1,7 +1,7 @@
 ---
 name: evidence-gate
-description: Doctrine of the Plan-Critic -> Builder -> Reviewer -> Verifier pipeline for GLM agents, grounded in measurements. Load it when a plan, an approach or a task breakdown is being written, when an implementation task must be seriously verified, when discussing agent code review, role separation, false-OK or over-rejection, or when configuring GLM model routing per role.
-when_to_use: when a plan or code change is being verified, routed, or its verdict is being signed
+description: Doctrine of the plan-critic, builder, reviewer and verifier pipeline. Load it when a plan is written or checked, when a change must be verified, or when a role's model is chosen.
+when_to_use: when a plan or a code change is verified or routed
 ---
 
 # evidence-gate: the doctrine

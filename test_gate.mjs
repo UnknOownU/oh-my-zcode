@@ -7,7 +7,7 @@
  * OHMY_ZCODE_BIN selects the exact executable under test.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -1297,6 +1297,61 @@ deleteScope();
   check("28.2 the Rust doctrine carries the image rule (never dead-end -> dispatch vision)",
     EVENTS.includes("never dead-end") && EVENTS.includes("dispatch vision"),
     "the image sentence is missing from src/hook/events.rs DOCTRINE");
+}
+
+// 29. the pipeline starts without a slash command: the session-start text names the keywords and
+// defines <session8> by the rule the plan gate reads folder names by; the keyword hook answers with
+// one instruction and decides nothing; the plan gate refuses a write outside .oh-my-zcode while a
+// plan of the session is a draft. The whole case table is tests/hook_plan_gate.rs.
+{
+  const SESSION8 = "<session8> is the eight characters after `sess_` in the session id; the model reads its id in `ZCODE_SESSION_ID`, the Bash tool's environment, for example with `echo \"$ZCODE_SESSION_ID\"`.";
+  const KEYWORDS = "The pipeline also starts without a slash command: a message that opens with !plan or !swarm is a request to run the ohmy-plan or ohmy-swarm skill, and a request in plain words for a plan or for a pipeline run is answered by loading that skill and following it.";
+  const doctrine = JSON.parse(intro).hookSpecificOutput.additionalContext;
+  check("29.1 the doctrine says the pipeline starts without a slash command",
+    doctrine.includes(KEYWORDS), "the keywords sentence is missing from the doctrine");
+  check("29.2 the doctrine defines <session8> as the plan gate reads folder names",
+    doctrine.includes(SESSION8), "the <session8> sentence is missing from the doctrine");
+  const keyword = (prompt) => JSON.parse(run("keyword", { prompt })).hookSpecificOutput?.additionalContext ?? "";
+  check("29.3 !plan at the start of a message loads the ohmy-plan skill",
+    keyword("!plan add a login page").includes("Skill tool for `ohmy-plan`"));
+  check("29.4 !swarm likewise, in any case",
+    keyword("!SWARM fix the orders API").includes("Skill tool for `ohmy-swarm`"));
+  check("29.5 the keyword hook decides nothing",
+    !run("keyword", { prompt: "!plan add a login page" }).includes("decision"));
+  check("29.6 the word elsewhere, or a longer word, is no keyword",
+    run("keyword", { prompt: "please !plan this" }) === "" && run("keyword", { prompt: "!planning" }) === "");
+  check("29.7 a prompt of another type, or none, is empty output — never a block",
+    run("keyword", { prompt: 123 }) === "" && run("keyword", {}) === "");
+
+  const GATE = "sess_54a9c0de-0000-4000-8000-000000000000";
+  const PLAN = join(WS, ".oh-my-zcode", "plans", "20261129-0000_gate-test_54a9c0de");
+  const outside = join(WS, "src", "main.rs");
+  // The gate writes canonical paths: the temp directory's long spelling, without the verbatim prefix.
+  const canonical = (path) => realpathSync.native(path).replace(/^\\\\\?\\/, "");
+  const write = (file_path) => run("plan_gate", { session_id: GATE, tool_name: "Write", tool_input: { file_path, content: "x" } });
+  mkdirSync(join(WS, "src"), { recursive: true });
+  writeFileSync(outside, "fn main() {}");
+  check("29.8 no plan folder of the session: the write is untouched", write(outside) === "");
+  mkdirSync(PLAN, { recursive: true });
+  writeFileSync(join(PLAN, "scaffold.md"), "recon");
+  check("29.9 a folder of the session without plan.md arms nothing", write(outside) === "");
+  writeFileSync(join(PLAN, "plan.md"), "# a plan\n\n**Status**: DRAFT\n");
+  const block = JSON.parse(write(outside));
+  check("29.10 a draft plan blocks a write outside .oh-my-zcode and names the plan folder",
+    block.decision === "block" &&
+    block.reason.startsWith("Plan gate: a plan of this session is not PLAN READY") &&
+    block.reason.includes(canonical(PLAN)) && !block.reason.includes("\\\\?\\"),
+    JSON.stringify(block));
+  check("29.11 the block carries the two exits",
+    block.reason.includes("Two ways out: bring the plan to PLAN READY by continuing the plan protocol") &&
+    block.reason.includes("the user deletes or renames the plan folder"));
+  check("29.12 the same file named relative to the working directory is refused alike",
+    JSON.parse(write("src\\main.rs")).reason === block.reason);
+  check("29.13 a write inside the plan folder, or under .oh-my-zcode, is allowed",
+    write(join(PLAN, "notes.md")) === "" && write(join(WS, ".oh-my-zcode", "report.md")) === "");
+  writeFileSync(join(PLAN, "plan.md"), "**Status**: PLAN READY\n");
+  check("29.14 a plan marked PLAN READY blocks nothing", write(outside) === "");
+  rmSync(join(WS, ".oh-my-zcode"), { recursive: true, force: true });
 }
 
 console.log(`\n${"=".repeat(58)}\n${passed} passed, ${failed} failed`);

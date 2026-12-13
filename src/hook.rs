@@ -1,5 +1,7 @@
 mod audit;
 mod events;
+mod keyword;
+mod plan_gate;
 mod refusal;
 mod security;
 mod shell;
@@ -59,16 +61,28 @@ fn output(value: &impl Serialize) -> Result<Option<String>, HookError> {
     Ok(Some(serde_json::to_string(value)?))
 }
 
+/// Every handler the `hook` subcommand routes, by the name `hooks.json` registers.
+type Handler = fn(&[u8]) -> Result<Option<String>, HookError>;
+
+const HANDLERS: &[(&str, Handler)] = &[
+    ("dispatch", security::dispatch),
+    ("evidence", events::evidence),
+    ("evidence_failure", events::evidence_failure),
+    ("keyword", keyword::run),
+    ("plan_gate", plan_gate::run),
+    ("proof_start", events::proof_start),
+    ("scope", security::scope),
+    ("session_start", events::session_start),
+    ("sources", sources::record),
+    ("stop", stop::run),
+];
+
 pub fn run(event: &str, input: &[u8]) -> Result<Option<String>, HookError> {
-    match event {
-        "session_start" => events::session_start(input),
-        "proof_start" => events::proof_start(input),
-        "evidence" => events::evidence(input),
-        "evidence_failure" => events::evidence_failure(input),
-        "sources" => sources::record(input),
-        "scope" => security::scope(input),
-        "dispatch" => security::dispatch(input),
-        "stop" => stop::run(input),
-        _ => Err(HookError::Event(event.to_owned())),
-    }
+    HANDLERS
+        .iter()
+        .find(|(name, _)| *name == event)
+        .map_or_else(
+            || Err(HookError::Event(event.to_owned())),
+            |(_, handler)| handler(input),
+        )
 }

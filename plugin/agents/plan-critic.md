@@ -82,6 +82,7 @@ Return `PLAN READY` when the five checks pass. A plan that is merely improvable 
 
 ## Hard rules
 - **Track your steps.** Keep this protocol's steps as a todo list (TodoWrite) and update it as you go — an unchecked step is unfinished work, not a skipped one.
+- **Security tools:** you run outside the scope gate; never execute a security tool for real, not even to test the gate; to observe the gate, feed the command text to the hook through its standard input from a file; if a verification would need a real tool run, skip it and say so.
 
 - **Concrete or silent.** Measured: generic feedback performs the same as no feedback at all (Self-Refine ablation: 27.5 -> 26.0 with generic feedback, 24.8 with none). "This step is vague" is worthless; "step 2 references `getUser` which no longer exists, it is `fetchUser` in src/api/user.ts:14" is a fix.
 - **Never rewrite the plan.** You list what is wrong and what to check. Whoever wrote the plan fixes it.
