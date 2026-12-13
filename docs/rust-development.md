@@ -1,6 +1,6 @@
 # Rust development
 
-Version **3.0.0** uses a Rust executable for hooks, the scope MCP server, and validation. A native package contains one target's executable; the universal package contains all five plus a dependency-free Node launcher. Markdown and JSON remain the plugin's declarative assets. The checkout is for development and does not contain prebuilt binaries.
+Version **4.0.0** uses a Rust executable for hooks, the scope MCP server, and validation. A native package contains one target's executable; the universal package contains all five plus a dependency-free Node launcher. Markdown and JSON remain the plugin's declarative assets. The checkout is for development and does not contain prebuilt binaries.
 
 Install the Rust toolchain pinned in `rust-toolchain.toml`. Node 22+ runs the development contract suites and the universal launcher. The platform-native packages invoke Rust directly and do not need Node for the first-party runtime.
 
@@ -27,24 +27,24 @@ Build the runtime for the intended machine, then provide that exact binary to th
 
 ```sh
 cargo build --release --locked --target x86_64-pc-windows-msvc
-cargo run --locked -p xtask -- package --target x86_64-pc-windows-msvc --binary target/x86_64-pc-windows-msvc/release/oh-my-zcode.exe --output dist --base-url https://unknoownu.github.io/oh-my-zcode/3.0.0/
-cargo run --locked -p xtask -- smoke --target x86_64-pc-windows-msvc --archive dist/x86_64-pc-windows-msvc/plugins/oh-my-zcode/3.0.0/plugin.zip
+cargo run --locked -p xtask -- package --target x86_64-pc-windows-msvc --binary target/x86_64-pc-windows-msvc/release/oh-my-zcode.exe --output dist --base-url https://unknoownu.github.io/oh-my-zcode/4.0.0/
+cargo run --locked -p xtask -- smoke --target x86_64-pc-windows-msvc --archive dist/x86_64-pc-windows-msvc/plugins/oh-my-zcode/4.0.0/plugin.zip
 ```
 
-The base URL ends at the **version directory**, not the target directory. The packager appends the target exactly once. Output is `dist/<target>/marketplace.json`, `SHA256SUMS`, and `plugins/oh-my-zcode/3.0.0/plugin.zip`. Publishing is a separate step; a local package command does not upload anything. The marketplace checksum binds installation to the exact ZIP bytes.
+The base URL ends at the **version directory**, not the target directory. The packager appends the target exactly once. Output is `dist/<target>/marketplace.json`, `SHA256SUMS`, and `plugins/oh-my-zcode/4.0.0/plugin.zip`. Publishing is a separate step; a local package command does not upload anything. The marketplace checksum binds installation to the exact ZIP bytes.
 
 ## Build the universal package
 
 Collect the five release binaries from the same source version under `binaries/<target>/oh-my-zcode` (`oh-my-zcode.exe` for Windows). Targets are `x86_64-pc-windows-msvc`, `x86_64-apple-darwin`, `aarch64-apple-darwin`, `x86_64-unknown-linux-musl`, and `aarch64-unknown-linux-musl`.
 
 ```sh
-cargo run --locked -p xtask -- universal --binaries binaries --output dist --base-url https://unknoownu.github.io/oh-my-zcode/3.0.0/
-cargo run --locked -p xtask -- smoke --universal --target x86_64-pc-windows-msvc --archive dist/universal/plugins/oh-my-zcode/3.0.0/plugin.zip
+cargo run --locked -p xtask -- universal --binaries binaries --output dist --base-url https://unknoownu.github.io/oh-my-zcode/4.0.0/
+cargo run --locked -p xtask -- smoke --universal --target x86_64-pc-windows-msvc --archive dist/universal/plugins/oh-my-zcode/4.0.0/plugin.zip
 ```
 
 The second command requires Node 22+ and must use the target of the machine executing it. The output marketplace is `dist/universal/marketplace.json`. Both package forms identify the plugin as `oh-my-zcode`; universal launch declarations use `node`, `${ZCODE_PLUGIN_ROOT}/bin/launch.mjs`, then the native command arguments. Native packaging rewrites these to direct executable invocations.
 
-The archive has stable entry ordering, fixed timestamps, and explicit file permissions. The Unix executable has mode `0755`. Repeating a package command with unchanged inputs gives identical archive bytes. The local packager refuses to overwrite different bytes at the same output path. Each output file is fully written and synced before publication; the marketplace is written last. Choose a fresh output directory for each changed build. The explicitly requested 3.0.0 repair replaces the published distributions only after all checks pass.
+The archive has stable entry ordering, fixed timestamps, and explicit file permissions. The Unix executable has mode `0755`. Repeating a package command with unchanged inputs gives identical archive bytes. The local packager refuses to overwrite different bytes at the same output path. Each output file is fully written and synced before publication; the marketplace is written last. Choose a fresh output directory for each changed build. The **3.0.0** repair (2026-09-22) replaced that release's published distributions, and only after all checks passed; from **4.0.0** a release replaces nothing — it is published once under its own version.
 
 The executable metadata check proves format, architecture, an entry point, and Linux static linkage. It cannot prove which libc produced a static binary; the locked CI build with its explicit Rust musl target provides that provenance. Runnable behavior is established separately by executing the exact extracted archive.
 
@@ -54,7 +54,7 @@ Only plugin assets, the selected native binary or five universal binaries, and C
 
 The CI matrix builds and tests on each supported architecture, extracts each native ZIP, and drives its executable through the hook, MCP, and validator interfaces. Universal assembly combines those binaries into one archive; the same universal archive is then exercised on all five native runners through its launcher. Publication must wait for quality checks and both smoke matrices.
 
-Pages publishes JSON endpoints and exact archive bytes from the complete, verified release artifact set. It does not rebuild binaries or restore the obsolete publication layout. The root `marketplace.json` selects the universal package; `latest/<target>/marketplace.json` selects an active native package. Each catalog carries the checksum of its exact ZIP. The 3.0.0 correction requires reinstalling existing copies because its version number is unchanged.
+Pages publishes JSON endpoints and exact archive bytes from every published release's complete, verified asset set — the deploy never drops a published release. It does not rebuild binaries or restore the obsolete publication layout. The root `marketplace.json` selects the universal package; `latest/<target>/marketplace.json` selects an active native package. Each catalog carries the checksum of its exact ZIP. The site has a horizon: a published site may be 1 GB (docs.github.com, "GitHub Pages limits", read 2026-11-23), one distribution set of the current size is 28,128,869 bytes (the six ZIP assets of the release published on 2026-09-22, measured 2026-11-23), so about 35 releases of that size fit, and the release procedure refuses to publish past the limit rather than skip a release. The **3.0.0** correction (2026-09-22) required reinstalling existing copies because its version number was unchanged, and from **4.0.0** an update is offered.
 
 The official ZAI marketplace builds its own ZIP from the submitted plugin tree and currently sets all ZIP member permissions to `0644`. The universal launcher restores owner-execute on the selected Unix binary, so testing the official builder's output is required as well as testing the native packager's output.
 

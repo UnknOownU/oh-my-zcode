@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Verify the public v3.0.0 marketplace JSON and ZIP checksums."""
+"""Verify the public v4.0.0 marketplace JSON and ZIP checksums."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ JsonValue: TypeAlias = (
 
 
 def fetch(url: str) -> bytes:
-    request = Request(url, headers={"User-Agent": "oh-my-zcode-release-verifier/3.0.0"})
+    request = Request(url, headers={"User-Agent": "oh-my-zcode-release-verifier/4.0.0"})
     with cast(HTTPResponse, urlopen(request, timeout=30)) as response:
         if response.status != 200:
             raise ValueError(f"{url} returned HTTP {response.status}")
@@ -96,7 +96,7 @@ def verify_distribution(
 def main() -> int:
     parser = argparse.ArgumentParser()
     _ = parser.add_argument("--base-url", required=True)
-    _ = parser.add_argument("--version", default="3.0.0")
+    _ = parser.add_argument("--version", default="4.0.0")
     arguments = parser.parse_args()
     base_url = cast(str, arguments.base_url)
     version = cast(str, arguments.version)

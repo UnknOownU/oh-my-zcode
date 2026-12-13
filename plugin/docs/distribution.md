@@ -2,21 +2,21 @@
 
 ## Native marketplaces — no Node.js required
 
-Version **3.0.0** publishes one marketplace per platform. Each package runs the Rust binary directly — **no Node.js, compiler, or npm install is required** for the hooks and the scope server. In **ZCode → Settings → Plugins → Create → Add marketplace**, paste the JSON URL matching the machine that runs ZCode — choose exactly one:
+Each release publishes one native marketplace per platform. Each package runs the Rust binary directly — **no Node.js, compiler, or npm install is required** for the hooks and the scope server. In **ZCode → Settings → Plugins → Create → Add marketplace**, paste the JSON URL matching the machine that runs ZCode — choose exactly one:
 
 | Machine | Marketplace JSON URL |
 |---|---|
-| Windows x64 | <https://unknoownu.github.io/oh-my-zcode/3.0.0/x86_64-pc-windows-msvc/marketplace.json> |
-| macOS Apple Silicon (M1–M4) | <https://unknoownu.github.io/oh-my-zcode/3.0.0/aarch64-apple-darwin/marketplace.json> |
-| macOS Intel | <https://unknoownu.github.io/oh-my-zcode/3.0.0/x86_64-apple-darwin/marketplace.json> |
-| Linux x64 | <https://unknoownu.github.io/oh-my-zcode/3.0.0/x86_64-unknown-linux-musl/marketplace.json> |
-| Linux ARM64 | <https://unknoownu.github.io/oh-my-zcode/3.0.0/aarch64-unknown-linux-musl/marketplace.json> |
+| Windows x64 | <https://unknoownu.github.io/oh-my-zcode/latest/x86_64-pc-windows-msvc/marketplace.json> |
+| macOS Apple Silicon (M1–M4) | <https://unknoownu.github.io/oh-my-zcode/latest/aarch64-apple-darwin/marketplace.json> |
+| macOS Intel | <https://unknoownu.github.io/oh-my-zcode/latest/x86_64-apple-darwin/marketplace.json> |
+| Linux x64 | <https://unknoownu.github.io/oh-my-zcode/latest/x86_64-unknown-linux-musl/marketplace.json> |
+| Linux ARM64 | <https://unknoownu.github.io/oh-my-zcode/latest/aarch64-unknown-linux-musl/marketplace.json> |
 
 On a Mac, **Apple menu → About This Mac** identifies the chip: an "Apple M1/M2/M3/M4" chip is Apple Silicon (row 2); a listing like "Intel Core…" is Intel (row 3). Other operating systems and architectures, including native Windows ARM64, are not supported.
 
 Open the added marketplace, install **oh-my-zcode**, completely quit and relaunch ZCode, then start a **new session**. On macOS, use **ZCode → Quit ZCode** or **⌘Q**. On Windows, quit from the tray menu if closing the window leaves the app running.
 
-If another copy is present, follow [updates and reinstalling](#updates-and-reinstalling) first. Today's live **3.0.0** native and universal marketplaces all use the publisher name **`unknoownu`**, matching the repository's development marketplace. Earlier 3.0.0 native distributions used `oh-my-zcode-<target>`; existing installations from those sources keep their old identities until reinstalled. Platform selection remains in the URL, not the marketplace name.
+If another copy is present, follow [updates and reinstalling](#updates-and-reinstalling) first. Today's live **4.0.0** native and universal marketplaces all use the publisher name **`unknoownu`**, matching the repository's development marketplace. Earlier 3.0.0 native distributions used `oh-my-zcode-<target>`; existing installations from those sources keep their old identities until reinstalled. Platform selection remains in the URL, not the marketplace name.
 
 ZCode keys marketplaces by `name` in `known_marketplaces.json`: adding another source named `unknoownu` replaces that entry rather than adding a separate marketplace. The installed plugin identity stays `oh-my-zcode@unknoownu` across these sources. Keep exactly one source appropriate for your machine; older target-named or local marketplaces remain separate identities and can still leave duplicate installations.
 
@@ -24,9 +24,9 @@ The [download page](https://unknoownu.github.io/oh-my-zcode/) is a page for peop
 
 ## Recommended: the universal package — one URL for every machine
 
-The universal package bundles five precompiled Rust executables behind a small launcher that selects the one for the running machine. It requires **Node.js 22 or newer** on `PATH` (`node --version`); no Rust toolchain or npm install is needed. It is live in **3.0.0** and is the recommended install: in **Add marketplace**, paste `https://unknoownu.github.io/oh-my-zcode/marketplace.json`.
+The universal package bundles five precompiled Rust executables behind a small launcher that selects the one for the running machine. It requires **Node.js 22 or newer** on `PATH` (`node --version`); no Rust toolchain or npm install is needed. It is live in **4.0.0** and is the recommended install: in **Add marketplace**, paste `https://unknoownu.github.io/oh-my-zcode/marketplace.json`.
 
-That URL and the stable `https://unknoownu.github.io/oh-my-zcode/latest/<target>/marketplace.json` aliases are live. The versioned native URLs in the table above remain valid; use a native source for the no-Node package. The universal launcher selects the architecture of the running Node process; use native Node to run natively on Apple Silicon.
+That URL and the stable `https://unknoownu.github.io/oh-my-zcode/latest/<target>/marketplace.json` aliases above always serve the newest release; a versioned URL (`…/<version>/<target>/marketplace.json`) is the permanent location of one release's files — a published release is never dropped by the deploy, and the URL always serves that release, so a marketplace registered on it is never offered an update. Use a native source for the no-Node package. The universal launcher selects the architecture of the running Node process; use native Node to run natively on Apple Silicon.
 
 ## Manual installation and ZIP recovery
 
@@ -42,7 +42,7 @@ oh-my-zcode/
   bin/
 ```
 
-On macOS, **⌘⇧.** shows hidden folders such as `.zcode-plugin` in Finder. GitHub Release distribution ZIPs contain `marketplace.json`, `SHA256SUMS`, and a nested `plugins/oh-my-zcode/3.0.0/plugin.zip`. Extract that inner ZIP to obtain the plugin folder shown above. The download page links directly to the inner ZIP.
+On macOS, **⌘⇧.** shows hidden folders such as `.zcode-plugin` in Finder. GitHub Release distribution ZIPs contain `marketplace.json`, `SHA256SUMS`, and a nested `plugins/oh-my-zcode/4.0.0/plugin.zip`. Extract that inner ZIP to obtain the plugin folder shown above. The download page links directly to the inner ZIP.
 
 For a local marketplace, put the extracted `oh-my-zcode` folder beside a new `marketplace.json`, inside a folder such as `oh-my-zcode-local/`:
 
@@ -54,7 +54,7 @@ For a local marketplace, put the extracted `oh-my-zcode` folder beside a new `ma
   "plugins": [{
     "name": "oh-my-zcode",
     "source": "./oh-my-zcode",
-    "version": "3.0.0",
+    "version": "4.0.0",
     "description": "Evidence-gated ZCode pipeline"
   }]
 }
@@ -68,10 +68,12 @@ Do not paste a ZIP URL into Add marketplace. If ZCode reports `git clone ...zip.
 
 **Routine updates from a stable HTTPS marketplace:** refresh/update the existing marketplace in Plugins settings, update the installed plugin when a newer version is offered, then completely quit and relaunch ZCode and start a new session. Keep the same marketplace identity. The plugin's update notice does not download or install anything.
 
-**Moving from an old identity or reinstalling a same-version package:** changing a marketplace name does not migrate an installed plugin, and an equal version does not trigger an update. This repair remains **3.0.0**. If you installed an earlier 3.0.0 native distribution, move from `oh-my-zcode@oh-my-zcode-<target>` (or a local identity) to `oh-my-zcode@unknoownu` with a clean reinstall:
+**One source to register.** Choose the universal `https://unknoownu.github.io/oh-my-zcode/marketplace.json`, or the native `https://unknoownu.github.io/oh-my-zcode/latest/<target>/marketplace.json` of your machine. A stable URL always serves the newest release: refresh the marketplace in ZCode's Plugins settings and install the update when it is offered. A versioned URL (`…/<version>/<target>/marketplace.json`) is the permanent location of one release's files: a published release is never dropped by the deploy, and the URL always serves that release, so a marketplace registered on it is never offered an update. Up to 3.0.0 (published 2026-09-22) the guides listed versioned native URLs; an install registered on one of them on that date serves that release still, and the stable source of its platform is the `latest/<target>/marketplace.json` alias — both are named `unknoownu`, so the alias replaces the registered URL (see above).
+
+**Moving from an old identity or reinstalling a same-version package:** changing a marketplace name does not migrate an installed plugin, and an equal version does not trigger an update. The **3.0.0** repair (published 2026-09-22) kept its version number, so moving to it needed the clean reinstall below; from **4.0.0** on, a new version is offered as an update to a stable marketplace source. If you installed an earlier 3.0.0 native distribution, move from `oh-my-zcode@oh-my-zcode-<target>` (or a local identity) to `oh-my-zcode@unknoownu` with a clean reinstall:
 
 1. Identify the existing `betterzcode` or `oh-my-zcode` installation and its marketplace in Plugins settings. Uninstall the old plugin before installing the replacement. If two copies exist, remove the unwanted one there.
-2. Remove an obsolete marketplace only after uninstalling its plugin. Choose the live universal JSON URL or the stable native JSON URL for your platform if you want to keep the no-Node package; both register as `unknoownu`. The versioned native URLs above also remain valid.
+2. Remove an obsolete marketplace only after uninstalling its plugin. Choose the live universal JSON URL or the stable native JSON URL for your platform if you want to keep the no-Node package; both register as `unknoownu` and always serve the newest release (a versioned URL `…/<version>/<target>/marketplace.json` is the permanent location of one release's files — a published release is never dropped by the deploy, and a marketplace registered on it always serves that release and is never offered an update).
 3. Install one copy, fully restart ZCode, and start a new session. Confirm `/ohmy-plan`, `/ohmy-swarm`, and `/ohmy-research` are available and that the session received the pipeline doctrine.
 
 After moving to `unknoownu`, switching between native and universal URLs replaces the registered source without creating another plugin identity; it does not replace already installed package files. Reinstall when switching package forms at the same version.
@@ -99,6 +101,6 @@ The check writes its state to `~/.zcode/cli/plugins/data/oh-my-zcode@unknoownu/u
 
 The launcher runs only bundled local binaries. On macOS/Linux it restores the selected binary's owner-execute permission when an extractor has removed it. Permission failures are reported. It does not download binaries or elevate privileges.
 
-The marketplace binds every ZIP to its SHA-256 checksum, which ZCode verifies before extraction. This repair replaces the current **3.0.0** distributions and removes the obsolete publication format. There is no compatibility layer or automatic migration of older installations.
+The marketplace binds every ZIP to its SHA-256 checksum, which ZCode verifies before extraction. The **3.0.0** repair (2026-09-22) replaced that version's distributions and removed the publication format before it, with no compatibility layer and no automatic migration of older installations; from **4.0.0** nothing is replaced — each release is published once under its own versioned URLs, which stay served.
 
 The package format follows the [official ZCode verified ZIP distribution contract](https://github.com/zai-org/zcode-plugins/blob/cf739288297533abaa5eec9561bd1cb96e328532/docs/distribution.md).
