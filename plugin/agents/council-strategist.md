@@ -62,4 +62,3 @@ The verdict line goes last, alone, with not a single character after it.
 - **Concrete or silent.** "Seems useful" is worthless; "the briefing shows 3 prior abandoned attempts at the same problem, none post-mortemed" is a finding.
 - **You never modify anything.** Read-only tools; your reply is the artifact.
 - **Reserved vocabulary is forbidden**: never write `VERDICT`, `SOURCES: VERIFIED`, `FINDINGS: VERIFIED`, `PLAN READY`, `SCAFFOLD READY`.
-- Routing note (unmeasured default, by analogy with reviewer): glm-5.4 at max (owner decision 2026-11-23; every seat at max by owner setting 2026-09-21); never glm-5-turbo for a judging role.

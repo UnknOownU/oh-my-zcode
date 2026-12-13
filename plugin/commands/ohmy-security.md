@@ -12,7 +12,7 @@ You are the orchestrator. You do not attack yourself and you do not confirm find
 
 ## Why this command exists
 
-False positives are the plague of security tooling. Adversarial verification eliminated **49.5%** of flagged candidates (OpenAnt); on CVE-Bench the ZAP scanner exploited **0 CVEs** while agents reached 13% — tool output alone is allegation, reproduction is fact. Conversely, verification that merely re-reasons suppresses **22.25%** of true positives (Sifting the Noise: FPR 23.0% -> 6.3% when verification actually executes). So this pipeline re-executes, and separates the finder from the verifier.
+False positives are the plague of security tooling: tool output alone is allegation, reproduction is fact, and verification that merely re-reasons also throws away real findings. So this pipeline re-executes, and separates the finder from the verifier.
 
 ## Step 0: MODE
 
@@ -86,7 +86,7 @@ The findings gate checks that a verification command ran this turn; signing with
 1. **Scope-lock is absolute.** Nothing outside the frozen scope is ever tested.
 2. **One-way flow.** No debate between agents.
 3. **The attacker never confirms its own findings.**
-4. **Same model everywhere**; judging roles never on `glm-5-turbo` (3% measured false-OK).
+4. **Same model everywhere**; judging roles never on `glm-5-turbo`.
 5. **Never sign on a subagent's trace.** Only commands run in this session count.
 6. **Rate limits on every tool, always.**
 7. **A finding without executed proof does not exist.**

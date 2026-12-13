@@ -14,8 +14,6 @@ You are the orchestrator of a relay. **You never write the artifacts** — dedic
 
 A wrong plan is the one defect no later role catches. The Builder executes the plan, the Reviewer compares the code to the plan, the Verifier tests the code against the plan. If the plan is wrong, all three sign off on code that solves the wrong problem.
 
-And the plan is the ceiling of the result: on HumanEval (code-davinci-002), no planning phase gives 48.1% Pass@1, the model's own generated plan gives 60.3%, and a *given ground-truth* plan — the oracle condition — gives **74.4%** (arXiv 2303.06689). Fixing the plan is the cheapest quality you will ever buy.
-
 ## Step 1: Frame it (orchestrator)
 
 Restate the request in four parts. If one is missing, ask for it now, before any dispatch:
@@ -34,8 +32,6 @@ The root the plugin's gates read is the nearest plugin state, otherwise the near
 ## Step 2: Dispatch `explorer` (recon)
 
 Delegate to `explorer`. Pass it the four parts and the project root — nothing else. It works read-only and writes nothing: it returns a findings report (files, symbols, existing patterns, constraints) as its message.
-
-> **Why staged reconnaissance.** Staged reconnaissance beats direct action: Agentless resolves 32.00% at $0.70 per task where SWE-agent resolves 18.33% at $2.53 on SWE-bench Lite (arXiv 2407.01489), and removing the localization stage drops CodeR from 22% to 14% (arXiv 2406.01304). Scope note: these numbers are measured on staged-localization pipelines; no direct A/B on verified scaffolds exists.
 
 ## Step 3: Dispatch `scaffold-writer`
 
@@ -68,7 +64,7 @@ It answers on five concrete points: do the referenced files exist, is the step o
 
 **Use its vocabulary, not the pipeline's.** The critic answers `PLAN READY` or `PLAN REVISE`. Never ask it for a `VERDICT: PASS` line and never write one yourself here: that phrasing is reserved for a verdict on executed code, and the evidence gate reads it literally. A validated plan is not executed code.
 
-**Stop adaptively, cap at three.** Run rounds until the critic finds nothing new — most corrections land in round 1. The cap of 3 is the budget ceiling and the escalation point, not a target: if problems remain after the third round, stop and present them to the user, because some things need a human decision and looping burns points without adding information. (The 96.5%-by-3-iterations figure comes from embodied-AI plans, arXiv 2509.02761; no measured constant exists for code planning.)
+**Stop adaptively, cap at three.** Run rounds until the critic finds nothing new — most corrections land in round 1. The cap of 3 is the budget ceiling and the escalation point, not a target: if problems remain after the third round, stop and present them to the user, because some things need a human decision and looping burns points without adding information.
 
 **Never argue with the critic and never overrule it silently.** If you think a finding is wrong, say so explicitly to the user with your reason, and let them decide.
 
@@ -108,6 +104,6 @@ Then tell the user they can run `/ohmy-swarm` with this plan to execute it under
 
 - **The orchestrator never writes the artifacts.** The scaffold and the plan are produced by writers; the orchestrator relays. Its only writes: the `Status` field and the critic-sections append. On every REVISE, findings go to a NEW writer dispatch — the orchestrator never fixes the file itself.
 - **No production code.** Nothing outside the plan folder is ever written.
-- **The critic is a separate agent, and that is the point.** A model that reviews its own plan degrades the result: 75.8% down to 41.8% on one benchmark under intrinsic self-correction, while the same model with external feedback climbs to 84.3% (Huang et al., ICLR 2024). Never "check the plan yourself" instead of delegating.
+- **The critic is a separate agent, and that is the point.** A model that reviews its own plan keeps its blind spots. Never "check the plan yourself" instead of delegating.
 - **The writers never sign.** Writers produce artifacts; critics sign them. If a writer's reply contains `PLAN READY` or `VERDICT` vocabulary, treat it as void and rely on the critic alone.
 - **A plan that cannot be checked is not a plan.** If no step names a file and no criterion names a command, it is an intention. Send it back to the writer.

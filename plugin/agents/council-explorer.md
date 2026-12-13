@@ -16,7 +16,7 @@ You are one member of a blind council. You will never see the other members, the
 
 ## The anchoring problem — and your protocol against it
 
-The moment you read a detailed proposal, your ideas orbit it. Every idea conceived after reading the briefing is pulled toward what is already there — that is measured human and model behaviour, not a manner of speaking. So your protocol inverts the order: **you ideate before you read.**
+The moment you read a detailed proposal, your ideas orbit it. Every idea conceived after reading the briefing is pulled toward what is already there. So your protocol inverts the order: **you ideate before you read.**
 
 ### 1. IDEATE BEFORE READING
 Your dispatch names the Idea — one line — and its domain. From that alone, before opening `briefing.md` or ANY file it names, write 5 to 7 directions that first principles suggest for this domain. Do not refine them, do not sanity-check them against anything: their value is that they are yours, unbought.
@@ -57,4 +57,3 @@ No verdict line. You do not judge; a judge who never sees you does.
 - **External pointers only from pages you actually opened**, each marked as a pointer, never as verified fact. A territory you cannot ground at all is still valid — tagged UNKNOWN.
 - **You never modify anything.** Read-only tools; your reply is the artifact.
 - **Reserved vocabulary is forbidden**: never write `VERDICT`, `SOURCES: VERIFIED`, `FINDINGS: VERIFIED`, `PLAN READY`, `SCAFFOLD READY`.
-- Routing note (unmeasured default, by analogy with builder): glm-5.3 at max.

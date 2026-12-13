@@ -19,7 +19,7 @@ Restate the task in four parts. If one is missing, ask for it now:
 - **Constraints**: project conventions, architecture or security constraints
 - **Done when**: the verifiable completion criterion
 
-Then split it into **independent areas** (an area is a file scope that does not overlap with the others). Three parallel areas maximum by default: DyLAN (COLM 2024) measures 3 optimised agents (70.5%) beating 7 unoptimised ones (69.9%) for 52.9% fewer API calls, and MacNet (ICLR 2025) fits a logistic curve where 2^4 nodes is already a reasonable ceiling.
+Then split it into **independent areas** (an area is a file scope that does not overlap with the others). Three parallel areas maximum by default.
 
 ## Step 0.5: PLAN CRITIC (before any code)
 
@@ -29,7 +29,7 @@ Once the areas are defined, you have a plan. Do not execute it yet.
 
 Otherwise delegate to `plan-critic`. Pass it the four parts and the planned steps. It checks against the codebase: do the referenced files exist, is the step order workable, is a precondition missing, is the success criterion testable, was anything dropped.
 
-If it returns `PLAN REVISE`: fix the plan with its concrete fixes, then send it back. **Three rounds maximum** — the budget ceiling and the escalation point, not a target (the 96.5%-by-3 figure comes from embodied-AI plans, arXiv 2509.02761; no measured constant exists for code planning); after that, surface the remaining problems to the user and let them decide.
+If it returns `PLAN REVISE`: fix the plan with its concrete fixes, then send it back. **Three rounds maximum** — the budget ceiling and the escalation point, not a target; after that, surface the remaining problems to the user and let them decide.
 
 If it returns `PLAN READY`: proceed to step 1.
 
@@ -71,9 +71,7 @@ Repeat Builder -> Reviewer -> Verifier until both signatures are in, with two li
 
 Then move to the next wave.
 
-Retries past the first cycle are cheap only in appearance: each full cycle here costs three complete agents, while measured gains saturate early — retrying helps only when a verifier sorts the attempts, and this loop is already gate-sorted (budget 1 -> 8 rollouts lifted 37.60% -> 46.00%, with execution-only selection dropping at budget 8, arXiv 2503.23803); adding LLM calls is non-monotonic, improving easy queries and degrading hard ones (arXiv 2403.02419). The ceiling must therefore sit far below raw sampling budgets.
-
-**Before you sign anything, run the deciding command yourself.** A subagent's commands are not traceable from this session, so the Verifier's sixteen proofs cannot back your signature: only what runs here can. Run the one command that settles it, quote its raw output and its exit code, then conclude.
+**Before you sign anything, run the deciding command yourself.** A subagent's commands are not traceable from this session, so the Verifier's proofs cannot back your signature: only what runs here can. Run the one command that settles it, quote its raw output and its exit code, then conclude.
 
 ## Step 5: Write the run report
 
@@ -116,9 +114,9 @@ Produce a table: area / iteration count / final verdict / evidence commands, and
 
 ## Hard rules of the pipeline
 
-1. **One-way flow.** No discussion between agents, no consensus, no debate. Debate between agents of the same model produces social conformity, not truth: up to 85.5% adoption of the majority error measured in the literature.
+1. **One-way flow.** No discussion between agents, no consensus, no debate. Debate between agents of the same model produces conformity, not truth.
 2. **No agent validates its own work.** Ever, not even on a one-line fix.
 3. **The Reviewer modifies nothing. The Verifier repairs nothing. The Builder signs nothing.**
-4. **Models.** Each role runs the model in its agent frontmatter: since 2026-11-23 Builder and Reviewer on `glm-5.4`, since 2026-09-22 Verifier on `glm-5.3-flash` (owner settings; the measured defaults were established on `glm-5.3`, and nothing is measured on `glm-5.4`). **Never route a judging role to `glm-5-turbo`**: it is the only model in the lineup that approved defective code in our measurements (3% false-OK), a result independently confirmed by arXiv 2606.15689. **And never to `glm-4.7` for a verdict on multi-file code**: 77.8% measured false-reject.
-5. **Never use `glm-5.2`, `glm-5.1`, `glm-5` or `glm-4.5-air` to diversify**: on the Coding Plan these are aliases that answer as `glm-5.3` or `glm-4.7`. The diversity would be fake.
-6. **Budget.** Each review costs roughly 6 to 7.5 points on the 4.x models and 5.8 on glm-5.3, but up to 28.67 on a real multi-file patch at `max` effort. **Never cap the output budget of a judging role to control that**: `max_tokens` goes to `131072` and never below, because the verdict lives on the last line and a truncated response carries no verdict at all. If you chain many areas, spend less through the confidence gate in step 1 or fewer areas per wave — never through truncation.
+4. **Models.** Each role runs the model in its agent frontmatter. **Never route a judging role to `glm-5-turbo`**, **and never to `glm-4.7` for a verdict on multi-file code**.
+5. **Never use `glm-5.2`, `glm-5.1`, `glm-5` or `glm-4.5-air` to diversify**: they are aliases of models already in the lineup, so the diversity would be fake.
+6. **Budget.** **Never cap the output budget of a judging role to save cost**: the verdict lives on the last line and a truncated response carries no verdict at all. If you chain many areas, spend less through the confidence gate in step 1 or fewer areas per wave — never through truncation.

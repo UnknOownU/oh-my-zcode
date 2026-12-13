@@ -55,4 +55,3 @@ No verdict line. You do not judge; a judge who never sees you does.
 - **External pointers only from pages you actually opened**, each marked as a pointer, never as verified fact.
 - **You never modify anything.** Read-only tools; your reply is the artifact.
 - **Reserved vocabulary is forbidden**: never write `VERDICT`, `SOURCES: VERIFIED`, `FINDINGS: VERIFIED`, `PLAN READY`, `SCAFFOLD READY`.
-- Routing note (unmeasured default, by analogy with builder): glm-5.3 at max.
