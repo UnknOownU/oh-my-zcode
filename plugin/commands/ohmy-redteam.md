@@ -121,6 +121,8 @@ Each beast chains towards the prize (foothold -> escalation -> data) and returns
 - raw proofs: exact commands/requests + outputs
 - loot updates (credentials found, endpoints, roles) appended to `.oh-my-zcode/security/<run>/loot.md`
 
+A notification with status `parked` is not a beast's report: wait for status `completed`.
+
 **No beast-to-beast communication — the orchestrator mediates through files.**
 
 Mandatory cascade: after every wave the orchestrator consolidates the loot and re-dispatches the beasts with the enriched `loot.md` — "these tools, combined, lead where?". Every wave's findings are the next wave's hypotheses: a credential becomes an admin panel, an endpoint becomes a tenant boundary, a leaked parameter becomes a query.

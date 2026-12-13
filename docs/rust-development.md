@@ -1,6 +1,6 @@
 # Rust development
 
-Version **4.0.0** uses a Rust executable for hooks, the scope MCP server, validation, and the execution-level `guard` subcommand (`install`, `uninstall`, `status`, `list`, and `<name> -- <args...>`). A native package contains one target's executable; the universal package contains all five plus a dependency-free Node launcher. Windows native and universal packages also ship the `oh-my-zcode-guard.exe` shim beside `oh-my-zcode.exe`: `xtask package` takes it from beside `--binary`, and `xtask universal` from `binaries/x86_64-pc-windows-msvc/`. Markdown and JSON remain the plugin's declarative assets. The checkout is for development and does not contain prebuilt binaries.
+Version **4.0.1** uses a Rust executable for hooks, the scope MCP server, validation, and the execution-level `guard` subcommand (`install`, `uninstall`, `status`, `list`, and `<name> -- <args...>`). A native package contains one target's executable; the universal package contains all five plus a dependency-free Node launcher. Windows native and universal packages also ship the `oh-my-zcode-guard.exe` shim beside `oh-my-zcode.exe`: `xtask package` takes it from beside `--binary`, and `xtask universal` from `binaries/x86_64-pc-windows-msvc/`. Markdown and JSON remain the plugin's declarative assets. The checkout is for development and does not contain prebuilt binaries.
 
 Install the Rust toolchain pinned in `rust-toolchain.toml`. Node 22+ runs the development contract suites and the universal launcher. The platform-native packages invoke Rust directly and do not need Node for the first-party runtime.
 
@@ -27,19 +27,19 @@ Build the runtime for the intended machine, then provide that exact binary to th
 
 ```sh
 cargo build --release --locked --target x86_64-pc-windows-msvc
-cargo run --locked -p xtask -- package --target x86_64-pc-windows-msvc --binary target/x86_64-pc-windows-msvc/release/oh-my-zcode.exe --output dist --base-url https://unknoownu.github.io/oh-my-zcode/4.0.0/
-cargo run --locked -p xtask -- smoke --target x86_64-pc-windows-msvc --archive dist/x86_64-pc-windows-msvc/plugins/oh-my-zcode/4.0.0/plugin.zip
+cargo run --locked -p xtask -- package --target x86_64-pc-windows-msvc --binary target/x86_64-pc-windows-msvc/release/oh-my-zcode.exe --output dist --base-url https://unknoownu.github.io/oh-my-zcode/4.0.1/
+cargo run --locked -p xtask -- smoke --target x86_64-pc-windows-msvc --archive dist/x86_64-pc-windows-msvc/plugins/oh-my-zcode/4.0.1/plugin.zip
 ```
 
-The base URL ends at the **version directory**, not the target directory. The packager appends the target exactly once. Output is `dist/<target>/marketplace.json`, `SHA256SUMS`, and `plugins/oh-my-zcode/4.0.0/plugin.zip`. Publishing is a separate step; a local package command does not upload anything. The marketplace checksum binds installation to the exact ZIP bytes.
+The base URL ends at the **version directory**, not the target directory. The packager appends the target exactly once. Output is `dist/<target>/marketplace.json`, `SHA256SUMS`, and `plugins/oh-my-zcode/4.0.1/plugin.zip`. Publishing is a separate step; a local package command does not upload anything. The marketplace checksum binds installation to the exact ZIP bytes.
 
 ## Build the universal package
 
 Collect the five release binaries from the same source version under `binaries/<target>/oh-my-zcode` (`oh-my-zcode.exe` for Windows). Targets are `x86_64-pc-windows-msvc`, `x86_64-apple-darwin`, `aarch64-apple-darwin`, `x86_64-unknown-linux-musl`, and `aarch64-unknown-linux-musl`.
 
 ```sh
-cargo run --locked -p xtask -- universal --binaries binaries --output dist --base-url https://unknoownu.github.io/oh-my-zcode/4.0.0/
-cargo run --locked -p xtask -- smoke --universal --target x86_64-pc-windows-msvc --archive dist/universal/plugins/oh-my-zcode/4.0.0/plugin.zip
+cargo run --locked -p xtask -- universal --binaries binaries --output dist --base-url https://unknoownu.github.io/oh-my-zcode/4.0.1/
+cargo run --locked -p xtask -- smoke --universal --target x86_64-pc-windows-msvc --archive dist/universal/plugins/oh-my-zcode/4.0.1/plugin.zip
 ```
 
 The second command requires Node 22+ and must use the target of the machine executing it. The output marketplace is `dist/universal/marketplace.json`. Both package forms identify the plugin as `oh-my-zcode`; universal launch declarations use `node`, `${ZCODE_PLUGIN_ROOT}/bin/launch.mjs`, then the native command arguments. Native packaging rewrites these to direct executable invocations.

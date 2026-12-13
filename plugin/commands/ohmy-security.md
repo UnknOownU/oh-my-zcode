@@ -39,6 +39,8 @@ Restate the run in four parts: Goal, Context, Constraints, Done-when. The Done-w
 
 Build the attack plan by WSTG angle families. Delegate to `plan-critic` (three rounds maximum). It answers `PLAN READY` or `PLAN REVISE` — that vocabulary only; never ask it for a VERDICT.
 
+A notification with status `parked` is not a report: tell the role to stop its background work and report, then wait for status `completed`.
+
 ## Step 3: RECON
 
 One agent builds `.oh-my-zcode/security/<YYYYMMDD-HHMM>_<slug>_<session8>/surface.md`: endpoints, parameters, authentication, tech stack. <session8> is the eight characters after `sess_` in the session id; the model reads its id in `ZCODE_SESSION_ID`, the Bash tool's environment, for example with `echo "$ZCODE_SESSION_ID"`.

@@ -16,7 +16,7 @@
 - [关于](#关于)
 - [安装](#安装)
   - [选择 marketplace](#选择-marketplace)
-  - [安装 4.0.0](#安装-400)
+  - [安装 4.0.1](#安装-401)
   - [让 agent 协助安装](#让-agent-协助安装)
 - [更新](#更新)
 - [使用 Oh My Zcode](#使用-oh-my-zcode)
@@ -58,7 +58,7 @@ oh-my-zcode 是一个带证据门控的 ZCode 插件。它把写入、评审和�
 
 ### 选择 marketplace
 
-当前公开版本是 **4.0.0**：提供一个通用包及每个平台的原生包。原生包的 hooks 和 scope server 不需要 Node.js。安装原生包时，在 **Settings → Plugins → Create → Add marketplace** 中，粘贴运行 ZCode 的那台机器对应的 JSON URL（只选一个）：
+当前公开版本是 **4.0.1**：提供一个通用包及每个平台的原生包。原生包的 hooks 和 scope server 不需要 Node.js。安装原生包时，在 **Settings → Plugins → Create → Add marketplace** 中，粘贴运行 ZCode 的那台机器对应的 JSON URL（只选一个）：
 
 ```text
 Windows x64          https://unknoownu.github.io/oh-my-zcode/latest/x86_64-pc-windows-msvc/marketplace.json
@@ -70,9 +70,9 @@ Linux ARM64          https://unknoownu.github.io/oh-my-zcode/latest/aarch64-unkn
 
 在 Mac 上，**苹果菜单 → 关于本机** 可以判断芯片：Apple M1–M4 是 Apple Silicon；标有 Intel 处理器的是 Intel。推荐的通用包（一个小型 Node 启动器加五个原生二进制）现已上线，URL 为 `https://unknoownu.github.io/oh-my-zcode/marketplace.json`，需要 **Node.js 22+**。稳定 URL 始终提供最新版本；带版本号的 URL（`…/<version>/<target>/marketplace.json`）是单个版本文件的永久位置——部署不会删除已发布的版本，该 URL 始终提供那个版本，因此注册在它上面的 marketplace 不会收到更新提示。详见[分发与安装](docs/distribution.md)。
 
-当前在线的 **4.0.0** 原生和通用 marketplace 均使用发布者名称 **`unknoownu`**，插件身份固定为 `oh-my-zcode@unknoownu`。此前的原生分发使用 `oh-my-zcode-<target>`；从这些源安装的现有副本仍保留旧身份。添加另一个名为 `unknoownu` 的 URL 会替换已注册的源，但不会替换已安装的文件；请只保留适合当前机器的一个源。旧的按平台命名的 marketplace 和本地 marketplace 仍是独立身份。
+当前在线的 **4.0.1** 原生和通用 marketplace 均使用发布者名称 **`unknoownu`**，插件身份固定为 `oh-my-zcode@unknoownu`。此前的原生分发使用 `oh-my-zcode-<target>`；从这些源安装的现有副本仍保留旧身份。添加另一个名为 `unknoownu` 的 URL 会替换已注册的源，但不会替换已安装的文件；请只保留适合当前机器的一个源。旧的按平台命名的 marketplace 和本地 marketplace 仍是独立身份。
 
-### 安装 4.0.0
+### 安装 4.0.1
 
 1. 如果旧 marketplace 或本地文件夹中安装了 BetterZcode 或另一个 `oh-my-zcode`，先在 **Settings → Plugins** 中卸载旧副本。重复的插件身份会阻止通用包安装。
 2. 打开 **Settings → Plugins → Create → Add marketplace**，粘贴通用包的 JSON URL（需要 Node.js 22+），或上表中你这台机器对应的一个原生包 JSON URL。
@@ -98,7 +98,7 @@ Linux ARM64          https://unknoownu.github.io/oh-my-zcode/latest/aarch64-unkn
 
 ## 更新
 
-从旧的按平台命名或本地 marketplace 迁移到已上线的 `unknoownu` marketplace 时，请先卸载旧插件，再移除旧 marketplace，然后添加所需的新源并只安装一次。此后，在 ZCode 的 Plugins 设置中刷新 `unknoownu`，并在主机提供新版本时选择插件更新。更新后完全退出并重新启动 ZCode，再开始新会话。会话开始时的提示只会通知有新版本，不会自动下载或安装更新。同一版本的修正（包括在通用包和原生 4.0.0 包之间切换）需要先卸载现有副本，再从目标 marketplace 完整安装一次。发布页面 endpoint 和本地包细节见[分发与安装](docs/distribution.md)。
+从旧的按平台命名或本地 marketplace 迁移到已上线的 `unknoownu` marketplace 时，请先卸载旧插件，再移除旧 marketplace，然后添加所需的新源并只安装一次。此后，在 ZCode 的 Plugins 设置中刷新 `unknoownu`，并在主机提供新版本时选择插件更新。更新后完全退出并重新启动 ZCode，再开始新会话。会话开始时的提示只会通知有新版本，不会自动下载或安装更新。同一版本的修正（包括在通用包和原生 4.0.1 包之间切换）需要先卸载现有副本，再从目标 marketplace 完整安装一次。发布页面 endpoint 和本地包细节见[分发与安装](docs/distribution.md)。
 
 ## 使用 Oh My Zcode
 
@@ -257,7 +257,7 @@ thoughtLevel: max
 | `commands/` | 6 个斜杠命令定义 |
 | `skills/` | 8 个流水线与评审 skill 定义 |
 | `hooks/hooks.json` | 主机 hook 匹配器和启动器调用 |
-| `bin/` | Node 启动器及 4.0.0 归档中的 5 个平台二进制和 Windows 执行层守卫 shim（`oh-my-zcode-guard.exe`） |
+| `bin/` | Node 启动器及 4.0.1 归档中的 5 个平台二进制和 Windows 执行层守卫 shim（`oh-my-zcode-guard.exe`） |
 | `vendor/codegraph/` | 可选 npm 包的 manifest 和锁文件 |
 
 命令和 hooks 会在项目中写入 `.oh-my-zcode/` 状态。根据命令不同，可能生成 `evidence/`、`plans/`、`research/`、`council/` 和 `security/` 记录；安全命令还可能生成 scope 和 loot 文件。更新提示会在上述每用户 ZCode 插件数据目录中写入限流和禁用状态。
@@ -291,7 +291,7 @@ node test_gate.mjs
 
 ### 版本策略
 
-这些命令需要 Rust；过程契约测试需要 Node。终端用户使用预编译归档。当前 4.0.0 版本以通用 marketplace 为主，并提供 5 个活跃的按平台原生包作为无 Node 替代方案。同一版本的修正需要完整重装且只保留一个副本。版本策略见[versioning](docs/versioning.md)。
+这些命令需要 Rust；过程契约测试需要 Node。终端用户使用预编译归档。当前 4.0.1 版本以通用 marketplace 为主，并提供 5 个活跃的按平台原生包作为无 Node 替代方案。同一版本的修正需要完整重装且只保留一个副本。版本策略见[versioning](docs/versioning.md)。
 
 ## 卸载
 

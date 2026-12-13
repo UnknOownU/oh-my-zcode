@@ -34,7 +34,7 @@ Breadth saturates after a single decomposition: splitting a question into sub-qu
 
 ## Step 3: Research each axis
 
-Delegate one agent per axis, or do it yourself when there is a single axis. Whoever researches follows the same discipline:
+Delegate one agent per axis, or do it yourself when there is a single axis. A notification with status `parked` is not a report: tell the role to stop its background work and report, then wait for status `completed`. Whoever researches follows the same discipline:
 
 **Search to find, fetch to read.** A search tells you a document exists. Only fetching it tells you what it says. A claim may enter the notes only from a page that was actually retrieved.
 

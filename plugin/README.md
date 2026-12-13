@@ -16,7 +16,7 @@
 - [About](#about)
 - [Installation](#installation)
   - [Choose a marketplace](#choose-a-marketplace)
-  - [Install 4.0.0](#install-400)
+  - [Install 4.0.1](#install-401)
   - [Agent-assisted install prompt](#agent-assisted-install-prompt)
 - [Updating](#updating)
 - [Using Oh My Zcode](#using-oh-my-zcode)
@@ -60,7 +60,7 @@ It covers the whole life of a task: judging an idea, planning it, building it, r
 
 ### Choose a marketplace
 
-The current public release is **4.0.0**: a universal package and one native package per platform. Native packages need no Node.js for the hooks or the scope server. To install a native package, in **Settings → Plugins → Create → Add marketplace**, paste the JSON URL for the machine that runs ZCode — choose exactly one:
+The current public release is **4.0.1**: a universal package and one native package per platform. Native packages need no Node.js for the hooks or the scope server. To install a native package, in **Settings → Plugins → Create → Add marketplace**, paste the JSON URL for the machine that runs ZCode — choose exactly one:
 
 ```text
 Windows x64          https://unknoownu.github.io/oh-my-zcode/latest/x86_64-pc-windows-msvc/marketplace.json
@@ -72,9 +72,9 @@ Linux ARM64          https://unknoownu.github.io/oh-my-zcode/latest/aarch64-unkn
 
 On a Mac, **Apple menu → About This Mac** identifies the chip (Apple M1–M4 is Apple Silicon; an Intel processor listing is Intel). The recommended universal package — a small Node launcher over five native binaries — is live at `https://unknoownu.github.io/oh-my-zcode/marketplace.json` and requires **Node.js 22+**. A stable URL always serves the newest release; a versioned URL (`…/<version>/<target>/marketplace.json`) is the permanent location of one release's files — a published release is never dropped by the deploy, and the URL always serves that release, so a marketplace registered on it is never offered an update. See [distribution and installation](docs/distribution.md).
 
-Today's live **4.0.0** native and universal marketplaces all use **`unknoownu`**, keeping the plugin identity `oh-my-zcode@unknoownu` stable. Earlier native distributions used `oh-my-zcode-<target>`; existing installations from those sources still have the old identity. Adding another `unknoownu` URL replaces the registered source, not the installed files; keep one source for your machine. Old target-named and local marketplaces remain separate identities.
+Today's live **4.0.1** native and universal marketplaces all use **`unknoownu`**, keeping the plugin identity `oh-my-zcode@unknoownu` stable. Earlier native distributions used `oh-my-zcode-<target>`; existing installations from those sources still have the old identity. Adding another `unknoownu` URL replaces the registered source, not the installed files; keep one source for your machine. Old target-named and local marketplaces remain separate identities.
 
-### Install 4.0.0
+### Install 4.0.1
 
 1. If BetterZcode or another `oh-my-zcode` copy is installed from an older marketplace or a local folder, uninstall that copy first. Duplicate plugin identities can prevent installation.
 2. Open **Settings → Plugins → Create → Add marketplace** and paste the universal JSON URL (Node.js 22+), or one native JSON URL for your machine from the table above.
@@ -101,7 +101,7 @@ Install the oh-my-zcode plugin for me, end to end.
 
 ## Updating
 
-When moving from an old target-named or local marketplace to the live `unknoownu` marketplace, uninstall the old plugin before removing its marketplace, then add the desired new source and install once. After that, refresh `unknoownu` in ZCode's Plugins settings and choose the plugin update when offered. Fully quit and relaunch ZCode and start a new session after updating. The session-start notice only announces a newer version; it never installs or applies updates automatically. A same-version correction, including switching between the universal and native 4.0.0 packages, requires uninstalling the existing copy and performing a clean install once from the desired marketplace. See [distribution and installation](docs/distribution.md) for the published-pages endpoint and local package details.
+When moving from an old target-named or local marketplace to the live `unknoownu` marketplace, uninstall the old plugin before removing its marketplace, then add the desired new source and install once. After that, refresh `unknoownu` in ZCode's Plugins settings and choose the plugin update when offered. Fully quit and relaunch ZCode and start a new session after updating. The session-start notice only announces a newer version; it never installs or applies updates automatically. A same-version correction, including switching between the universal and native 4.0.1 packages, requires uninstalling the existing copy and performing a clean install once from the desired marketplace. See [distribution and installation](docs/distribution.md) for the published-pages endpoint and local package details.
 
 ## Using Oh My Zcode
 
@@ -347,7 +347,7 @@ The installed plugin contains these public surfaces:
 | `commands/` | six slash-command definitions |
 | `skills/` | eight pipeline and review skill definitions |
 | `hooks/hooks.json` | host hook matchers and launcher invocations |
-| `bin/` | the Node launcher, five bundled platform binaries, and the Windows execution-guard shim (`oh-my-zcode-guard.exe`) in the 4.0.0 archive |
+| `bin/` | the Node launcher, five bundled platform binaries, and the Windows execution-guard shim (`oh-my-zcode-guard.exe`) in the 4.0.1 archive |
 | `vendor/codegraph/` | optional npm package manifest and lockfile |
 
 Commands and hooks write project-local `.oh-my-zcode/` state. Depending on the command, this includes `evidence/`, `plans/`, `research/`, `council/`, and `security/` records; the security commands may also write scope and loot files. The update notice writes its rate-limit/disable state to the per-user ZCode plugin-data directory described above.
@@ -383,7 +383,7 @@ Run these commands from the repository root. Development requires Rust; the proc
 
 ### Versioning
 
-Versioning follows [docs/versioning.md](docs/versioning.md) — the 1.x line closed and the 2.x MCP era shipped (2026-08-21). The current 4.0.0 release has the universal marketplace as its primary package and five active native per-platform packages as the no-Node alternative. Same-version corrections require a clean reinstall with one copy.
+Versioning follows [docs/versioning.md](docs/versioning.md) — the 1.x line closed and the 2.x MCP era shipped (2026-08-21). The current 4.0.1 release has the universal marketplace as its primary package and five active native per-platform packages as the no-Node alternative. Same-version corrections require a clean reinstall with one copy.
 
 ## Uninstalling
 

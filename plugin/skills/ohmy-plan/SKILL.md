@@ -33,6 +33,8 @@ The root the plugin's gates read is the nearest plugin state, otherwise the near
 
 Delegate to `explorer`. Pass it the four parts and the project root — nothing else. It works read-only and writes nothing: it returns a findings report (files, symbols, existing patterns, constraints) as its message.
 
+A notification with status `parked` is not a report: tell the role to stop its background work and report, then wait for status `completed`.
+
 ## Step 3: Dispatch `scaffold-writer`
 
 Delegate to `scaffold-writer`. Pass it the plan folder path, the four parts, and the explorer's findings report verbatim. It writes `scaffold.md` into the folder — reconnaissance only, no plan steps — and answers with ARTIFACT / CONFIDENCE. You do not write, edit or "tidy" the scaffold yourself; if the artifact is inadequate, that is a finding for the critic.
