@@ -227,6 +227,56 @@ class PublishPagesTests(unittest.TestCase):
                 (site / "marketplace.json").read_bytes(),
             )
 
+    def test_every_complete_version_is_served_and_latest_is_the_greatest(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            # Given three complete releases across numeric minor boundaries.
+            root = Path(temporary)
+            releases = root / "releases"
+            versions = ("2.0.0", "3.9.0", "3.10.0")
+            for version in versions:
+                for kind in KINDS:
+                    _ = write_distribution_asset(
+                        releases / f"v{version}", version, kind
+                    )
+            site = root / "site"
+
+            # When assemble builds the site from every release directory.
+            _ = self.run_cli(
+                "assemble",
+                "--releases",
+                str(releases),
+                "--output",
+                str(site),
+                "--base-url",
+                BASE_URL,
+            )
+
+            # Then every version's archive stays served and latest tracks 3.10.0.
+            for version in versions:
+                for kind in KINDS:
+                    artifact = (
+                        site
+                        / version
+                        / kind
+                        / f"plugins/oh-my-zcode/{version}/plugin.zip"
+                    )
+                    self.assertEqual(
+                        f"plugin-{version}-{kind}".encode(), artifact.read_bytes()
+                    )
+            self.assertEqual(
+                marketplace_bytes("3.10.0", "universal", b"plugin-3.10.0-universal"),
+                (site / "marketplace.json").read_bytes(),
+            )
+            for target in TARGETS:
+                self.assertEqual(
+                    (site / "3.10.0" / target / "marketplace.json").read_bytes(),
+                    (site / "latest" / target / "marketplace.json").read_bytes(),
+                )
+            index = (site / "index.html").read_text(encoding="utf-8")
+            self.assertIn(
+                'href="3.10.0/universal/plugins/oh-my-zcode/3.10.0/plugin.zip"', index
+            )
+
 
 if __name__ == "__main__":
     _ = unittest.main()

@@ -5,8 +5,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { BINARY, fixture } from './test_proof_gate_helpers.mjs';
 
-function exchange(t, input, extraEnv = {}) {
-  const f = fixture(t);
+function exchange(t, input, extraEnv = {}, f = fixture(t)) {
   const env = Object.fromEntries(Object.entries(process.env)
     .filter(([key]) => !key.startsWith('SCOPE_')));
   const result = spawnSync(BINARY, ['scope-mcp'], {
@@ -129,4 +128,35 @@ test('MCP cannot arm authorization from environment configuration', (t) => {
 
 test('MCP closes cleanly on an empty input stream', (t) => {
   assert.deepEqual(exchange(t, '').responses, []);
+});
+
+// The `_meta` the host puts on every tools/call (installed bundle read
+// 2026-11-29: `gFa` at offset 5110914): every key it emits for the arguments
+// the tool handler at 13132260 passes (its `trace` never carries
+// `rootSessionId`, so `root_session_id` never appears), then the same map
+// again under a prefixed key.
+const HOST_CONTEXT = {
+  trace_id: 'trace-0001', span_id: 'span-0001', parent_span_id: 'parent-0001',
+  session_id: 'session-0001', turn_id: 'turn-0001', runtime_scope: 'main',
+  workspace_path: 'C:/probe/project', workspace_identity: 'identity-0001',
+  workspace_key: 'C:/probe/project', remote_session_id: 'remote-0001',
+  client_mode: 'desktop-continuous', delivery_kind: 'desktop-continuous',
+};
+const HOST_META = { ...HOST_CONTEXT, 'com.zcode/request-context': HOST_CONTEXT };
+
+test('MCP serves tools/call frames that carry the host _meta member', (t) => {
+  const f = fixture(t);
+  f.write('.oh-my-zcode/security/active_scope.json', JSON.stringify({
+    targets: ['x.example.com'], env: 'staging',
+    granted_at: '2026-08-21T00:00:00Z', expires_at: '2099-01-01T00:00:00Z', source: 'invocation',
+  }));
+  const call = (id, name) => request(id, 'tools/call', { name, arguments: {}, _meta: HOST_META });
+  const frames = [call(1, 'get_scope'), call(2, 'revoke'), call(3, 'get_scope'), call(4, 'revoke')].join('\n');
+  const { responses, root } = exchange(t, frames, {}, f);
+  assert.deepEqual(responses.map(response => response.error), [undefined, undefined, undefined, undefined]);
+  assert.equal(JSON.parse(responses[0].result.content[0].text).armed, true);
+  assert.equal(JSON.parse(responses[1].result.content[0].text).revoked, true);
+  assert.equal(existsSync(join(root, '.oh-my-zcode', 'security', 'active_scope.json')), false);
+  assert.equal(JSON.parse(responses[2].result.content[0].text).armed, false);
+  assert.equal(JSON.parse(responses[3].result.content[0].text).revoked, false);
 });

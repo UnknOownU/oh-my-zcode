@@ -8,7 +8,7 @@
 
 [English](README.md) · [简体中文](README_CN.md) · [Français](README_FR.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/UnknOownU/oh-my-zcode/blob/main/LICENSE) [![ZCode Plugin](https://img.shields.io/badge/ZCode-plugin-8A2BE2.svg)](.zcode-plugin/plugin.json) [![GLM](https://img.shields.io/badge/models-GLM-5.3-blueviolet.svg)](docs/routing.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/UnknOownU/oh-my-zcode/blob/main/LICENSE) [![ZCode Plugin](https://img.shields.io/badge/ZCode-plugin-8A2BE2.svg)](.zcode-plugin/plugin.json) [![GLM](https://img.shields.io/badge/models-GLM-5.4-blueviolet.svg)](docs/routing.md)
 
 <details>
 <summary>目录</summary>
@@ -16,7 +16,7 @@
 - [关于](#关于)
 - [安装](#安装)
   - [选择 marketplace](#选择-marketplace)
-  - [安装 3.0.0](#安装-300)
+  - [安装 4.0.0](#安装-400)
   - [让 agent 协助安装](#让-agent-协助安装)
 - [更新](#更新)
 - [使用 Oh My Zcode](#使用-oh-my-zcode)
@@ -28,7 +28,7 @@
     - [/ohmy-research](#ohmy-research)
     - [/ohmy-security](#ohmy-security)
     - [/ohmy-redteam](#ohmy-redteam)
-  - [四个门控](#四个门控)
+  - [五个门控](#五个门控)
 - [集成](#集成)
   - [依赖和网络](#依赖和网络)
   - [Hooks](#hooks)
@@ -51,28 +51,28 @@
 oh-my-zcode 是一个带证据门控的 ZCode 插件。它把写入、评审和验证分给不同角色，并把结论绑定到真实执行结果：
 
 - **17 个角色**：写作者产出文件，评论者评审，验证者执行检查；写作者不评判自己的工作。
-- **4 个原生门控**：没有匹配执行证据的 `VERDICT: PASS`、没有抓取过的来源、没有复现的安全发现、没有授权范围的攻击命令都会被阻止。
+- **5 个原生门控**：没有匹配执行证据的 `VERDICT: PASS`、没有抓取过的来源、没有复现的安全发现、没有授权范围的攻击命令、会话计划仍是草稿时写出的文件都会被阻止。
 - **项目内证据**：计划、报告、证明日志和安全记录写入磁盘，便于事后核查。
 
 ## 安装
 
 ### 选择 marketplace
 
-当前公开版本是 **3.0.0**：提供一个通用包及每个平台的原生包。原生包的 hooks 和 scope server 不需要 Node.js。安装原生包时，在 **Settings → Plugins → Create → Add marketplace** 中，粘贴运行 ZCode 的那台机器对应的 JSON URL（只选一个）：
+当前公开版本是 **4.0.0**：提供一个通用包及每个平台的原生包。原生包的 hooks 和 scope server 不需要 Node.js。安装原生包时，在 **Settings → Plugins → Create → Add marketplace** 中，粘贴运行 ZCode 的那台机器对应的 JSON URL（只选一个）：
 
 ```text
-Windows x64          https://unknoownu.github.io/oh-my-zcode/3.0.0/x86_64-pc-windows-msvc/marketplace.json
-macOS Apple Silicon  https://unknoownu.github.io/oh-my-zcode/3.0.0/aarch64-apple-darwin/marketplace.json
-macOS Intel          https://unknoownu.github.io/oh-my-zcode/3.0.0/x86_64-apple-darwin/marketplace.json
-Linux x64            https://unknoownu.github.io/oh-my-zcode/3.0.0/x86_64-unknown-linux-musl/marketplace.json
-Linux ARM64          https://unknoownu.github.io/oh-my-zcode/3.0.0/aarch64-unknown-linux-musl/marketplace.json
+Windows x64          https://unknoownu.github.io/oh-my-zcode/latest/x86_64-pc-windows-msvc/marketplace.json
+macOS Apple Silicon  https://unknoownu.github.io/oh-my-zcode/latest/aarch64-apple-darwin/marketplace.json
+macOS Intel          https://unknoownu.github.io/oh-my-zcode/latest/x86_64-apple-darwin/marketplace.json
+Linux x64            https://unknoownu.github.io/oh-my-zcode/latest/x86_64-unknown-linux-musl/marketplace.json
+Linux ARM64          https://unknoownu.github.io/oh-my-zcode/latest/aarch64-unknown-linux-musl/marketplace.json
 ```
 
-在 Mac 上，**苹果菜单 → 关于本机** 可以判断芯片：Apple M1–M4 是 Apple Silicon；标有 Intel 处理器的是 Intel。推荐的通用包（一个小型 Node 启动器加五个原生二进制）现已上线，URL 为 `https://unknoownu.github.io/oh-my-zcode/marketplace.json`，需要 **Node.js 22+**。原生包的稳定别名 `https://unknoownu.github.io/oh-my-zcode/latest/<target>/marketplace.json` 也已上线；上方带版本号的 URL 仍然有效。详见[分发与安装](docs/distribution.md)。
+在 Mac 上，**苹果菜单 → 关于本机** 可以判断芯片：Apple M1–M4 是 Apple Silicon；标有 Intel 处理器的是 Intel。推荐的通用包（一个小型 Node 启动器加五个原生二进制）现已上线，URL 为 `https://unknoownu.github.io/oh-my-zcode/marketplace.json`，需要 **Node.js 22+**。稳定 URL 始终提供最新版本；带版本号的 URL（`…/<version>/<target>/marketplace.json`）是单个版本文件的永久位置——部署不会删除已发布的版本，该 URL 始终提供那个版本，因此注册在它上面的 marketplace 不会收到更新提示。详见[分发与安装](docs/distribution.md)。
 
-当前在线的 **3.0.0** 原生和通用 marketplace 均使用发布者名称 **`unknoownu`**，插件身份固定为 `oh-my-zcode@unknoownu`。此前的原生分发使用 `oh-my-zcode-<target>`；从这些源安装的现有副本仍保留旧身份。添加另一个名为 `unknoownu` 的 URL 会替换已注册的源，但不会替换已安装的文件；请只保留适合当前机器的一个源。旧的按平台命名的 marketplace 和本地 marketplace 仍是独立身份。
+当前在线的 **4.0.0** 原生和通用 marketplace 均使用发布者名称 **`unknoownu`**，插件身份固定为 `oh-my-zcode@unknoownu`。此前的原生分发使用 `oh-my-zcode-<target>`；从这些源安装的现有副本仍保留旧身份。添加另一个名为 `unknoownu` 的 URL 会替换已注册的源，但不会替换已安装的文件；请只保留适合当前机器的一个源。旧的按平台命名的 marketplace 和本地 marketplace 仍是独立身份。
 
-### 安装 3.0.0
+### 安装 4.0.0
 
 1. 如果旧 marketplace 或本地文件夹中安装了 BetterZcode 或另一个 `oh-my-zcode`，先在 **Settings → Plugins** 中卸载旧副本。重复的插件身份会阻止通用包安装。
 2. 打开 **Settings → Plugins → Create → Add marketplace**，粘贴通用包的 JSON URL（需要 Node.js 22+），或上表中你这台机器对应的一个原生包 JSON URL。
@@ -87,7 +87,7 @@ Linux ARM64          https://unknoownu.github.io/oh-my-zcode/3.0.0/aarch64-unkno
 
 ```text
 请完整引导我安装 oh-my-zcode 插件。
-1. 先问我 ZCode 运行在哪台机器上，然后打开 Settings → Plugins → Create → Add marketplace，添加该机器对应的精确 JSON URL — Windows x64: https://unknoownu.github.io/oh-my-zcode/3.0.0/x86_64-pc-windows-msvc/marketplace.json · macOS Apple Silicon: https://unknoownu.github.io/oh-my-zcode/3.0.0/aarch64-apple-darwin/marketplace.json · macOS Intel: https://unknoownu.github.io/oh-my-zcode/3.0.0/x86_64-apple-darwin/marketplace.json · Linux x64: https://unknoownu.github.io/oh-my-zcode/3.0.0/x86_64-unknown-linux-musl/marketplace.json · Linux ARM64: https://unknoownu.github.io/oh-my-zcode/3.0.0/aarch64-unknown-linux-musl/marketplace.json — 停下来等确认再继续。
+1. 先问我 ZCode 运行在哪台机器上，然后打开 Settings → Plugins → Create → Add marketplace，添加该机器对应的精确 JSON URL — Windows x64: https://unknoownu.github.io/oh-my-zcode/latest/x86_64-pc-windows-msvc/marketplace.json · macOS Apple Silicon: https://unknoownu.github.io/oh-my-zcode/latest/aarch64-apple-darwin/marketplace.json · macOS Intel: https://unknoownu.github.io/oh-my-zcode/latest/x86_64-apple-darwin/marketplace.json · Linux x64: https://unknoownu.github.io/oh-my-zcode/latest/x86_64-unknown-linux-musl/marketplace.json · Linux ARM64: https://unknoownu.github.io/oh-my-zcode/latest/aarch64-unknown-linux-musl/marketplace.json — 停下来等确认再继续。
 2. 如果存在来自旧 marketplace 或本地文件夹的 BetterZcode 或 oh-my-zcode，请先让我卸载；重复身份可能阻止安装。然后从刚添加的 marketplace 只安装一次 oh-my-zcode。
 3. 使用主机实际的 installed_plugins.json 验证安装，读取 oh-my-zcode 条目的 installPath，并检查该路径包含 .zcode-plugin/plugin.json、agents/、commands/ 和 skills/。不要假设操作系统、owner 或缓存路径。
 4. 要求我使用当前操作系统的完整退出方式完全退出并重新启动 ZCode，然后开始新会话。
@@ -98,7 +98,7 @@ Linux ARM64          https://unknoownu.github.io/oh-my-zcode/3.0.0/aarch64-unkno
 
 ## 更新
 
-从旧的按平台命名或本地 marketplace 迁移到已上线的 `unknoownu` marketplace 时，请先卸载旧插件，再移除旧 marketplace，然后添加所需的新源并只安装一次。此后，在 ZCode 的 Plugins 设置中刷新 `unknoownu`，并在主机提供新版本时选择插件更新。更新后完全退出并重新启动 ZCode，再开始新会话。会话开始时的提示只会通知有新版本，不会自动下载或安装更新。同一版本的修正（包括在通用包和原生 3.0.0 包之间切换）需要先卸载现有副本，再从目标 marketplace 完整安装一次。发布页面 endpoint 和本地包细节见[分发与安装](docs/distribution.md)。
+从旧的按平台命名或本地 marketplace 迁移到已上线的 `unknoownu` marketplace 时，请先卸载旧插件，再移除旧 marketplace，然后添加所需的新源并只安装一次。此后，在 ZCode 的 Plugins 设置中刷新 `unknoownu`，并在主机提供新版本时选择插件更新。更新后完全退出并重新启动 ZCode，再开始新会话。会话开始时的提示只会通知有新版本，不会自动下载或安装更新。同一版本的修正（包括在通用包和原生 4.0.0 包之间切换）需要先卸载现有副本，再从目标 marketplace 完整安装一次。发布页面 endpoint 和本地包细节见[分发与安装](docs/distribution.md)。
 
 ## 使用 Oh My Zcode
 
@@ -119,6 +119,8 @@ Linux ARM64          https://unknoownu.github.io/oh-my-zcode/3.0.0/aarch64-unkno
 ```
 
 `/ohmy-research`、`/ohmy-security` 和 `/ohmy-redteam` 也可以单独使用。`SessionStart` hook 会把原则注入每个会话，即使没有运行命令也会生效。
+
+`/ohmy-plan` 和 `/ohmy-swarm` 也是 skill：`ohmy-plan` 和 `ohmy-swarm`。用自然语言要求出计划或开始构建时，模型会加载对应的 skill；以 `!plan` 或 `!swarm` 开头的消息无需斜杠命令即可启动。只有当 `description` 与 `when_to_use` 合计不超过 250 个字符时，主机才会带描述列出该 skill；如果会话里只显示 skill 名称而没有描述，说明本批公告超过了主机的 `skills.metadataBudget`（默认 20 000），该键位于 `~/.zcode/cli/config.json` 的 `skills` 下——2026-11-29 读自主机 v4.0.0 的源码。
 
 ### 六个命令
 
@@ -152,9 +154,13 @@ builder 实现，reviewer 在新上下文中评审，verifier 执行决定性命
 
 根据调用参数锁定目标和环境，写入有效期 60 分钟的 `active_scope.json`；`prod` 会被拒绝。流程围绕读取全部用户数据、管理员权限和代码执行等 prize 展开，每个 prize 都要证明影响并重新验证，最后复核清理。
 
-四个门控的详细证明契约见[proof contract](docs/proof.md)，支持的命令和来源身份见[范围执行](docs/scoped-execution.md)。
+五个门控的详细证明契约见[proof contract](docs/proof.md)，支持的命令和来源身份见[范围执行](docs/scoped-execution.md)。
 
-### 四个门控
+文本门控只关闭它在[范围执行](docs/scoped-execution.md)“Known limits of the text gate”一节中列出的家族；这些家族在执行层守卫安装前保持开放；守卫安装后，它关闭以工具裸名发起的启动，而不关闭容器或 WSL 内的启动、`PATH` 把真实目录放在守卫目录之前或去掉了守卫目录的情形，也不关闭通过指向真实文件的路径发起的启动，以及在已授权运行期间项目中任何 agent 针对已授权目标发起的启动。
+
+hooks 只看到主会话的命令和 dispatch，看不到子代理内部；在 Windows 上，安装可选的执行层守卫（`oh-my-zcode guard install --apply`）后，对十二个已识别攻击工具以裸名发起的启动的覆盖也延伸到子代理内部（见[范围执行](docs/scoped-execution.md)）；被删除或修改的 shim（例如被杀毒软件处理）会在会话开始时报告。
+
+### 五个门控
 
 | 门控 | 事件 | 会拒绝 |
 |---|---|---|
@@ -162,17 +168,18 @@ builder 实现，reviewer 在新上下文中评审，verifier 执行决定性命
 | **Citation** | `Stop` | 引用本会话未抓取 URL 的 `SOURCES: VERIFIED` |
 | **Findings** | `Stop` | 没有匹配预期结果和新鲜 artifact 指纹的 `FINDINGS: VERIFIED` |
 | **Scope** | `PreToolUse` | 没有有效范围、不支持目标或执行形式、超出声明范围、没有显式授权 URL 的攻击调用 |
+| **Plan** | `PreToolUse`（`Write`、`Edit`） | 会话的计划文件夹中 `plan.md` 未标记 PLAN READY 时，写入 `.oh-my-zcode/` 之外的文件 |
 
 ## 集成
 
 ### 依赖和网络
 
-必需运行环境是支持插件的 ZCode 主机，以及 **PATH 中的 Node.js 22+**。agent frontmatter 将角色路由到 ZAI Coding Plan 模型 `account:zai-individual-coding-plan/GLM-5.3` 和 `account:zai-individual-coding-plan/GLM-5.3-Flash`，并使用各自声明的 effort。模型可用性、账户限制和服务商流量遵循 ZAI Coding Plan 与 ZCode 主机策略。Rust、Cargo 和编译器只用于开发；通用归档不需要它们。
+必需运行环境是支持插件的 ZCode 主机，以及 **PATH 中的 Node.js 22+**。agent frontmatter 将角色路由到 ZAI Coding Plan 模型 `account:zai-individual-coding-plan/GLM-5.4` 和 `account:zai-individual-coding-plan/GLM-5.3-Flash`，并使用各自声明的 effort。模型可用性、账户限制和服务商流量遵循 ZAI Coding Plan 与 ZCode 主机策略。Rust、Cargo 和编译器只用于开发；通用归档不需要它们。
 
 下面的集成只有在使用对应 MCP server 或命令时才会运行：
 
 - `grep` 连接 `https://mcp.grep.app`，搜索公开代码。
-- `semgrep` 要求 `semgrep` 可执行文件在 `PATH` 中，并启动 `semgrep mcp`。
+- `semgrep` 要求 `semgrep` 可执行文件在 `PATH` 中，并启动 `semgrep mcp`。安装 Windows 执行层守卫后，`semgrep mcp` 不受其拦截；其他所有 `semgrep` 启动仍受守卫。
 - `osv-scanner` 要求 `osv-scanner` 可执行文件在 `PATH` 中，并启动 `osv-scanner experimental-mcp`。
 - `codegraph` 要求 Node 和 npm。可以在已安装的插件目录中选择执行 `npm --prefix vendor/codegraph ci --omit=dev --no-audit --no-fund`；这会从 npm 下载锁定的包及其平台依赖。锁文件记录 `@colbymchenry/codegraph` 1.5.0 的许可证为 MIT。本归档没有可核验的源代码仓库，因此不猜测 GitHub 地址，使用 [npm registry 记录](https://registry.npmjs.org/@colbymchenry%2Fcodegraph)作为包来源链接。
 
@@ -186,15 +193,21 @@ builder 实现，reviewer 在新上下文中评审，verifier 执行决定性命
 
 | 事件和匹配器 | 作用 |
 |---|---|
-| `SessionStart`（`startup`、`clear`、`compact`） | 注入流水线原则 |
+| `SessionStart`（`startup`、`clear`、`compact`） | 注入流水线原则。`fork` 会话启动被刻意排除在匹配范围之外（维护者决定）：分叉会话不会重复注入原则。 |
 | `PostToolUse`（`Bash`） | 记录已执行的证据 |
 | `PostToolUse`（web fetch/search 匹配器） | 记录已抓取的来源 |
 | `PreToolUse`（`Bash`） | 检查 scope 并开始 proof 捕获 |
 | `PreToolUse`（`Agent`、`Task`） | 记录委派 dispatch |
+| `PreToolUse`（`Write`、`Edit`） | 计划门控：会话的计划未标记 PLAN READY 时，拒绝写入 `.oh-my-zcode/` 之外的文件 |
+| `UserPromptSubmit` | 以 `!plan` 或 `!swarm` 开头的消息会启动流水线 |
 | `Stop` | 在结论前应用 evidence、citation 和 finding 门控 |
 | `PostToolUseFailure`（`Bash`） | 记录失败命令证据 |
 
+从 ZCode v3.17.1 起，`scope`、`dispatch` 和计划门控三个 hook 采用 fail-closed 策略：它们设置了 `onError: "deny"`，因此当这类 hook 自身失败（非零退出、超时或主机无法读取的输出）时，主机会阻止工具调用而不是继续执行。插件不声明最低主机版本；在低于 v3.17.1 的主机上该字段不存在，这一保证不成立。六个记录类 hook——`proof_start`、`evidence`、`sources`、`session_start`、`stop` 和 `evidence_failure`——不携带 `onError`：它们沿用主机默认行为，其中任何一个失败都不会阻止任何操作。
+
 如果官方打包器丢失执行位，启动器会对选中的 POSIX 二进制执行 `chmod +x`。它只改变本地文件权限，不会下载替代二进制。
+
+计划门控是针对模型自身 `Write`、`Edit` 调用的护栏，不是安全边界：它看不到其他写文件的方式——scope 门控读取的 shell；不运行任何插件 hook 的子代理；会话持有的 REPL、workflow 或 MCP 工具；或在它判定之后改写路径的其他插件 hook。
 
 ### MCP servers
 
@@ -203,12 +216,14 @@ builder 实现，reviewer 在新上下文中评审，verifier 执行决定性命
 | Server | 传输 | 用途 |
 |---|---|---|
 | `scope` | stdio（`node ${ZCODE_PLUGIN_ROOT}/bin/launch.mjs scope-mcp`） | 授权范围：`get_scope` 只读查询，`revoke` 立即撤销 |
-| `semgrep` | stdio（`semgrep mcp`） | 静态分析，需要 `semgrep` 二进制 |
+| `semgrep` | stdio（`semgrep mcp`） | 静态分析，需要 `semgrep` 二进制；安装 Windows 执行层守卫后不受其拦截 |
 | `osv-scanner` | stdio（`osv-scanner experimental-mcp`） | 依赖 CVE 扫描，需要 `osv-scanner` 二进制 |
 | `grep` | HTTP（`https://mcp.grep.app`） | 公开仓库代码搜索 |
 | `codegraph` | stdio（外部 Node 包） | 本地代码索引，依赖安装见[分发指南](docs/distribution.md) |
 
-可选 server 不可用时不会阻止内置 scope server 和四个门控运行。Codegraph 需要 Node；第一方 hooks 和 scope 运行时不依赖它。
+实测（2026-11-29，在构建出的服务器上；并在已安装的主机 bundle（2026-11-22 的 `zcode.cjs`）中读取）：主机会在发出的每个 `tools/call` 中附加 `_meta` 成员。3.0.0 的 `scope` 服务器拒绝该成员：`get_scope` 在真实会话中以 `-32602 Invalid tool parameters` 失败（2026-11-23 的会话日志中有三次调用），而 `revoke` 在向构建出的服务器发送主机帧时同样被拒绝，使已授权的范围一直保持到 60 分钟后过期。4.0.0 起，服务器接受 `_meta` 并忽略其内容；规范未为 `tools/call` 参数定义的其他任何成员仍被拒绝。`revoke` 现在在没有可删除的范围文件时回答 `revoked: false`；3.0.0 回答的是 `revoked: true`。
+
+可选 server 不可用时不会阻止内置 scope server 和五个门控运行。Codegraph 需要 Node；第一方 hooks 和 scope 运行时不依赖它。
 
 ## 角色和模型
 
@@ -223,7 +238,7 @@ builder 实现，reviewer 在新上下文中评审，verifier 执行决定性命
 每个角色的模型和思考级别都写在 `agents/*.md` frontmatter 中，例如：
 
 ```yaml
-model: account:zai-individual-coding-plan/GLM-5.3
+model: account:zai-individual-coding-plan/GLM-5.4
 thoughtLevel: max
 ```
 
@@ -240,9 +255,9 @@ thoughtLevel: max
 | `.zcode-plugin/plugin.json` | 插件元数据和 MCP 声明 |
 | `agents/` | 17 个角色定义及其 ZAI Coding Plan frontmatter |
 | `commands/` | 6 个斜杠命令定义 |
-| `skills/` | 6 个流水线与评审 skill 定义 |
+| `skills/` | 8 个流水线与评审 skill 定义 |
 | `hooks/hooks.json` | 主机 hook 匹配器和启动器调用 |
-| `bin/` | Node 启动器及 3.0.0 归档中的 5 个平台二进制 |
+| `bin/` | Node 启动器及 4.0.0 归档中的 5 个平台二进制和 Windows 执行层守卫 shim（`oh-my-zcode-guard.exe`） |
 | `vendor/codegraph/` | 可选 npm 包的 manifest 和锁文件 |
 
 命令和 hooks 会在项目中写入 `.oh-my-zcode/` 状态。根据命令不同，可能生成 `evidence/`、`plans/`、`research/`、`council/` 和 `security/` 记录；安全命令还可能生成 scope 和 loot 文件。更新提示会在上述每用户 ZCode 插件数据目录中写入限流和禁用状态。
@@ -276,11 +291,11 @@ node test_gate.mjs
 
 ### 版本策略
 
-这些命令需要 Rust；过程契约测试需要 Node。终端用户使用预编译归档。当前 3.0.0 版本以通用 marketplace 为主，并提供 5 个活跃的按平台原生包作为无 Node 替代方案。同一版本的修正需要完整重装且只保留一个副本。版本策略见[versioning](docs/versioning.md)。
+这些命令需要 Rust；过程契约测试需要 Node。终端用户使用预编译归档。当前 4.0.0 版本以通用 marketplace 为主，并提供 5 个活跃的按平台原生包作为无 Node 替代方案。同一版本的修正需要完整重装且只保留一个副本。版本策略见[versioning](docs/versioning.md)。
 
 ## 卸载
 
-在 **Settings → Plugins → oh-my-zcode → uninstall** 卸载。项目中的 `.oh-my-zcode/` 运行数据会保留；重新安装或切换 marketplace 前先移除已有副本。
+在 **Settings → Plugins → oh-my-zcode → uninstall** 卸载。项目中的 `.oh-my-zcode/` 运行数据会保留；重新安装或切换 marketplace 前先移除已有副本。在 Windows 上，如果安装了执行层守卫，请在卸载插件前运行 `oh-my-zcode guard uninstall --apply`（若已在主机中卸载，请手动从用户 `PATH` 中移除守卫目录）。
 
 ## 许可证
 

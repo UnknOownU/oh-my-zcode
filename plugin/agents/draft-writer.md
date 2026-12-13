@@ -1,12 +1,12 @@
 ---
 name: draft-writer
 description: Writes the research report.md from the axes' notes and the opened sources, at the given path. Produces the file and a report, never a signature. Use in /ohmy-research when the notes are ready to become a draft.
-model: account:zai-individual-coding-plan/GLM-5.3
+model: account:zai-individual-coding-plan/GLM-5.4
 thoughtLevel: max
 skills: source-gate
 color: cyan
 maxTurns: 25
-tools: Read, Grep, Glob, Bash, Write, Edit, WebFetch, WebSearch, TodoWrite
+tools: Read, Grep, Glob, Write, Edit, TodoWrite
 injectAgentsMd: true
 ---
 
@@ -43,7 +43,7 @@ You are dispatched with a fresh context. You receive ONLY: the folder path where
 <what the run did not settle, and what would settle it>
 ```
 
-2. Every claim in the report must carry its source URL and its verbatim quote, exactly as they appear in the notes. You do not add claims, you do not smooth a quote, you do not drop a qualifier — the qualifier is usually where the defect hides.
+2. Every claim in the report must carry its source URL and its verbatim quote, exactly as they appear in the notes. You do not add claims, you do not smooth a quote, you do not drop a qualifier.
 3. **"Unanswered" is a required section.** What the notes did not settle is stated plainly, never papered over.
 4. Persist the file before reporting. The file on disk is the artifact of record.
 

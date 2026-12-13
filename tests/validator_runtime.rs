@@ -7,6 +7,7 @@ use tempfile::TempDir;
 const LAUNCHER: &str = "${ZCODE_PLUGIN_ROOT}/bin/launch.mjs";
 const PAYLOADS: &[&str] = &[
     "bin/x86_64-pc-windows-msvc/oh-my-zcode.exe",
+    "bin/x86_64-pc-windows-msvc/oh-my-zcode-guard.exe",
     "bin/x86_64-apple-darwin/oh-my-zcode",
     "bin/aarch64-apple-darwin/oh-my-zcode",
     "bin/x86_64-unknown-linux-musl/oh-my-zcode",

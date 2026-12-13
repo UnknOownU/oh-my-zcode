@@ -36,16 +36,23 @@ fn build_archive(options: &Options) -> Result<(manifests::Plugin, Vec<u8>)> {
     entries.extend(assets::collect(&options.plugin_root)?);
     entries.push(assets::launcher(&options.plugin_root)?);
     for target in Target::ALL {
-        entries.push(runtime_entry(&options.binaries, target)?);
+        entries.push(runtime_entry(
+            &options.binaries,
+            target,
+            target.executable(),
+        )?);
+        if let Some(guard_name) = target.guard_executable() {
+            let source = options.binaries.join(target.triple()).join(guard_name);
+            let directory = Path::new("bin").join(target.triple());
+            entries.push(package::guard_entry(&source, &directory, target)?);
+        }
     }
     Ok((plugin, archive::encode(entries)?))
 }
 
-fn runtime_entry(root: &Path, target: Target) -> Result<Entry> {
-    let source = root.join(target.triple()).join(target.executable());
-    let destination = Path::new("bin")
-        .join(target.triple())
-        .join(target.executable());
+fn runtime_entry(root: &Path, target: Target, executable: &str) -> Result<Entry> {
+    let source = root.join(target.triple()).join(executable);
+    let destination = Path::new("bin").join(target.triple()).join(executable);
     let bytes = artifact::read(&source, target).map_err(|source| Error::UniversalBinary {
         target: target.triple(),
         source,

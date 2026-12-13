@@ -8,7 +8,7 @@
 
 [English](README.md) · [简体中文](README_CN.md)
 
-[![Licence : MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/UnknOownU/oh-my-zcode/blob/main/LICENSE) [![Plugin ZCode](https://img.shields.io/badge/ZCode-plugin-8A2BE2.svg)](.zcode-plugin/plugin.json) [![GLM](https://img.shields.io/badge/models-GLM-5.3-blueviolet.svg)](docs/routing.md)
+[![Licence : MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/UnknOownU/oh-my-zcode/blob/main/LICENSE) [![Plugin ZCode](https://img.shields.io/badge/ZCode-plugin-8A2BE2.svg)](.zcode-plugin/plugin.json) [![GLM](https://img.shields.io/badge/models-GLM-5.4-blueviolet.svg)](docs/routing.md)
 
 <details>
 <summary>Sommaire</summary>
@@ -16,7 +16,7 @@
 - [À propos](#à-propos)
 - [Installation](#installation)
   - [Choisir une marketplace](#choisir-une-marketplace)
-  - [Installer 3.0.0](#installer-300)
+  - [Installer 4.0.0](#installer-400)
   - [Prompt d'installation assistée](#prompt-dinstallation-assistée)
 - [Mise à jour](#mise-à-jour)
 - [Utiliser Oh My Zcode](#utiliser-oh-my-zcode)
@@ -28,7 +28,7 @@
     - [/ohmy-research](#ohmy-research)
     - [/ohmy-security](#ohmy-security)
     - [/ohmy-redteam](#ohmy-redteam)
-  - [Les quatre gates](#les-quatre-gates)
+  - [Les cinq gates](#les-cinq-gates)
 - [Intégrations](#intégrations)
   - [Dépendances et réseau](#dépendances-et-réseau)
   - [Hooks](#hooks)
@@ -51,7 +51,7 @@
 Un agent écrit « terminé » et vous le croyez. Ce plugin lui demande de le prouver :
 
 - **Rôles séparés** — l'agent qui écrit n'est jamais celui qui juge. Les rédacteurs produisent, les critiques jugent, les vérificateurs exécutent. Dix-sept agents, chacun avec une mission précise.
-- **Gates natives** — quatre hooks Rust interceptent la session. Un `VERDICT: PASS` non prouvé, une citation d'une page jamais récupérée, une faille jamais reproduite ou une commande d'attaque hors périmètre sont **bloqués mécaniquement**. Les gates lisent ce qui s'est réellement exécuté, pas ce que l'agent affirme.
+- **Gates natives** — cinq hooks Rust interceptent la session. Un `VERDICT: PASS` non prouvé, une citation d'une page jamais récupérée, une faille jamais reproduite, une commande d'attaque hors périmètre ou un fichier écrit alors que le plan de la session est encore un brouillon sont **bloqués mécaniquement**. Les gates lisent ce qui s'est réellement exécuté, pas ce que l'agent affirme.
 - **Tout est sur disque** — chaque exécution laisse ses preuves : plans, rapports et journaux de preuve. Chacun peut vérifier une affirmation après coup.
 
 Le plugin couvre tout le cycle d'une tâche : évaluer une idée, la planifier, la construire, faire des recherches et tester sa sécurité — chaque étape a son pipeline et sa gate.
@@ -60,21 +60,21 @@ Le plugin couvre tout le cycle d'une tâche : évaluer une idée, la planifier, 
 
 ### Choisir une marketplace
 
-La version publique actuelle est la **3.0.0** : un package universel et un package natif par plateforme. Les packages natifs n'ont besoin ni de Node.js pour les hooks et le serveur scope, ni d'un compilateur. Pour installer un package natif, dans **Settings → Plugins → Create → Add marketplace**, collez l'URL JSON correspondant à la machine qui exécute ZCode — choisissez-en une seule :
+La version publique actuelle est la **4.0.0** : un package universel et un package natif par plateforme. Les packages natifs n'ont besoin ni de Node.js pour les hooks et le serveur scope, ni d'un compilateur. Pour installer un package natif, dans **Settings → Plugins → Create → Add marketplace**, collez l'URL JSON correspondant à la machine qui exécute ZCode — choisissez-en une seule :
 
 ```text
-Windows x64          https://unknoownu.github.io/oh-my-zcode/3.0.0/x86_64-pc-windows-msvc/marketplace.json
-macOS Apple Silicon  https://unknoownu.github.io/oh-my-zcode/3.0.0/aarch64-apple-darwin/marketplace.json
-macOS Intel          https://unknoownu.github.io/oh-my-zcode/3.0.0/x86_64-apple-darwin/marketplace.json
-Linux x64            https://unknoownu.github.io/oh-my-zcode/3.0.0/x86_64-unknown-linux-musl/marketplace.json
-Linux ARM64          https://unknoownu.github.io/oh-my-zcode/3.0.0/aarch64-unknown-linux-musl/marketplace.json
+Windows x64          https://unknoownu.github.io/oh-my-zcode/latest/x86_64-pc-windows-msvc/marketplace.json
+macOS Apple Silicon  https://unknoownu.github.io/oh-my-zcode/latest/aarch64-apple-darwin/marketplace.json
+macOS Intel          https://unknoownu.github.io/oh-my-zcode/latest/x86_64-apple-darwin/marketplace.json
+Linux x64            https://unknoownu.github.io/oh-my-zcode/latest/x86_64-unknown-linux-musl/marketplace.json
+Linux ARM64          https://unknoownu.github.io/oh-my-zcode/latest/aarch64-unknown-linux-musl/marketplace.json
 ```
 
-Sur Mac, **menu Apple → À propos de ce Mac** indique la puce : Apple M1–M4 signifie Apple Silicon ; la mention d'un processeur Intel correspond à la troisième ligne du tableau. Le package universel recommandé — un petit lanceur Node autour de cinq binaires natifs — est disponible à `https://unknoownu.github.io/oh-my-zcode/marketplace.json` et nécessite **Node.js 22+**. Les alias natifs stables `https://unknoownu.github.io/oh-my-zcode/latest/<target>/marketplace.json` sont également disponibles ; les URL versionnées ci-dessus restent valides. Consultez le [guide de distribution et d'installation](docs/distribution.md).
+Sur Mac, **menu Apple → À propos de ce Mac** indique la puce : Apple M1–M4 signifie Apple Silicon ; la mention d'un processeur Intel correspond à la troisième ligne du tableau. Le package universel recommandé — un petit lanceur Node autour de cinq binaires natifs — est disponible à `https://unknoownu.github.io/oh-my-zcode/marketplace.json` et nécessite **Node.js 22+**. Une URL stable sert toujours la version la plus récente ; une URL versionnée (`…/<version>/<target>/marketplace.json`) est l'emplacement permanent des fichiers d'une version — le déploiement ne supprime jamais une version publiée, et cette URL sert toujours cette version, de sorte qu'une marketplace enregistrée dessus ne reçoit jamais de proposition de mise à jour. Consultez le [guide de distribution et d'installation](docs/distribution.md).
 
-Toutes les marketplaces natives et universelles **3.0.0** actuellement publiées utilisent **`unknoownu`**, ce qui conserve l'identité du plugin `oh-my-zcode@unknoownu`. Les anciennes distributions natives utilisaient `oh-my-zcode-<target>` ; les installations existantes provenant de ces sources gardent leur ancienne identité. Ajouter une autre URL `unknoownu` remplace la source enregistrée, pas les fichiers installés. Gardez une seule source adaptée à votre machine. Désinstallez une ancienne installation nommée selon sa cible ou installée depuis un dossier local avant de supprimer sa marketplace et d'installer depuis `unknoownu`.
+Toutes les marketplaces natives et universelles **4.0.0** actuellement publiées utilisent **`unknoownu`**, ce qui conserve l'identité du plugin `oh-my-zcode@unknoownu`. Les anciennes distributions natives utilisaient `oh-my-zcode-<target>` ; les installations existantes provenant de ces sources gardent leur ancienne identité. Ajouter une autre URL `unknoownu` remplace la source enregistrée, pas les fichiers installés. Gardez une seule source adaptée à votre machine. Désinstallez une ancienne installation nommée selon sa cible ou installée depuis un dossier local avant de supprimer sa marketplace et d'installer depuis `unknoownu`.
 
-### Installer 3.0.0
+### Installer 4.0.0
 
 1. Si BetterZcode ou une autre copie de `oh-my-zcode` provient d'une ancienne marketplace ou d'un dossier local, désinstallez-la d'abord. Des identités de plugin en double peuvent bloquer l'installation.
 2. Ouvrez **Settings → Plugins → Create → Add marketplace** et collez l'URL JSON universelle (Node.js 22+), ou l'URL JSON native de votre machine dans le tableau ci-dessus.
@@ -89,7 +89,7 @@ Collez ce prompt dans une nouvelle conversation ZCode si vous souhaitez que l'ag
 
 ```text
 Guide-moi de bout en bout pour installer le plugin oh-my-zcode.
-1. Demande-moi sur quelle machine ZCode s'exécute, puis ouvre Settings → Plugins → Create → Add marketplace et ajoute l'URL JSON exacte correspondant à cette machine — Windows x64 : https://unknoownu.github.io/oh-my-zcode/3.0.0/x86_64-pc-windows-msvc/marketplace.json · macOS Apple Silicon : https://unknoownu.github.io/oh-my-zcode/3.0.0/aarch64-apple-darwin/marketplace.json · macOS Intel : https://unknoownu.github.io/oh-my-zcode/3.0.0/x86_64-apple-darwin/marketplace.json · Linux x64 : https://unknoownu.github.io/oh-my-zcode/3.0.0/x86_64-unknown-linux-musl/marketplace.json · Linux ARM64 : https://unknoownu.github.io/oh-my-zcode/3.0.0/aarch64-unknown-linux-musl/marketplace.json — arrête-toi et attends ma confirmation avant l'étape suivante.
+1. Demande-moi sur quelle machine ZCode s'exécute, puis ouvre Settings → Plugins → Create → Add marketplace et ajoute l'URL JSON exacte correspondant à cette machine — Windows x64 : https://unknoownu.github.io/oh-my-zcode/latest/x86_64-pc-windows-msvc/marketplace.json · macOS Apple Silicon : https://unknoownu.github.io/oh-my-zcode/latest/aarch64-apple-darwin/marketplace.json · macOS Intel : https://unknoownu.github.io/oh-my-zcode/latest/x86_64-apple-darwin/marketplace.json · Linux x64 : https://unknoownu.github.io/oh-my-zcode/latest/x86_64-unknown-linux-musl/marketplace.json · Linux ARM64 : https://unknoownu.github.io/oh-my-zcode/latest/aarch64-unknown-linux-musl/marketplace.json — arrête-toi et attends ma confirmation avant l'étape suivante.
 2. Si BetterZcode ou une autre installation de oh-my-zcode provenant d'une ancienne marketplace ou d'un dossier local existe, fais-moi d'abord désinstaller cette copie : les identités en double peuvent bloquer l'installation. Installe ensuite oh-my-zcode une seule fois depuis la marketplace ajoutée.
 3. Vérifie l'installation en trouvant le véritable installed_plugins.json de l'hôte, en lisant le installPath de l'entrée oh-my-zcode et en vérifiant que ce chemin contient .zcode-plugin/plugin.json, agents/, commands/ et skills/. Ne présume ni le système d'exploitation, ni le propriétaire, ni le chemin du cache.
 4. Demande-moi de quitter complètement ZCode avec l'action de fermeture complète du système d'exploitation, de le relancer, puis de démarrer une nouvelle session.
@@ -101,7 +101,7 @@ Guide-moi de bout en bout pour installer le plugin oh-my-zcode.
 
 ## Mise à jour
 
-Pour passer d'une ancienne marketplace nommée par cible ou d'une source locale à la marketplace `unknoownu` publiée, désinstallez l'ancien plugin avant de supprimer son entrée, puis ajoutez la nouvelle source et réinstallez le plugin. Ensuite, actualisez `unknoownu` dans les paramètres Plugins de ZCode et installez la mise à jour proposée. Quittez complètement ZCode, relancez-le, puis démarrez une nouvelle session. La notification de début de session **annonce uniquement** les mises à jour ; elle ne les installe pas. Cette correction reste en **3.0.0** : une correction de même version, y compris le passage entre le package universel et un package natif, exige une désinstallation puis une installation propre. Voir [mises à jour et réinstallation](docs/distribution.md#updates-and-reinstalling).
+Pour passer d'une ancienne marketplace nommée par cible ou d'une source locale à la marketplace `unknoownu` publiée, désinstallez l'ancien plugin avant de supprimer son entrée, puis ajoutez la nouvelle source et réinstallez le plugin. Ensuite, actualisez `unknoownu` dans les paramètres Plugins de ZCode et installez la mise à jour proposée. Quittez complètement ZCode, relancez-le, puis démarrez une nouvelle session. La notification de début de session **annonce uniquement** les mises à jour ; elle ne les installe pas. Une correction de même version, y compris le passage entre le package universel et un package natif 4.0.0, exige une désinstallation puis une installation propre. Voir [mises à jour et réinstallation](docs/distribution.md#updates-and-reinstalling).
 
 ## Utiliser Oh My Zcode
 
@@ -130,6 +130,8 @@ Trois parcours indépendants sont aussi disponibles :
 - `/ohmy-redteam` — une chaîne d'attaque complète sur une application qui vous appartient
 
 Chaque commande fonctionne seule ; le parcours ci-dessus est le flux naturel. Le hook `SessionStart` injecte la doctrine dans chaque session : les règles s'appliquent même sans commande.
+
+`/ohmy-plan` et `/ohmy-swarm` existent aussi en tant que skills, `ohmy-plan` et `ohmy-swarm` : le modèle en charge une quand vous demandez en termes simples un plan ou une construction, et un message qui commence par `!plan` ou `!swarm` en démarre une sans commande à barre oblique. L'hôte n'annonce une skill avec sa description que si `description` et `when_to_use` tiennent ensemble en 250 caractères ; quand une session montre des noms de skills sans description, le lot annoncé a dépassé le `skills.metadataBudget` de l'hôte (20 000 par défaut), une clé de `~/.zcode/cli/config.json` sous `skills` — lu dans les sources de l'hôte à v4.0.0 le 2026-11-29.
 
 ### Les six commandes
 
@@ -180,7 +182,7 @@ La justification de chaque mécanisme se trouve dans [docs/council.md](docs/coun
 **Résultat :** `report.md` et `SOURCES: VERIFIED` dans `.oh-my-zcode/research/<run>/` — signature ajoutée après que l'orchestrateur a ouvert lui-même les sources ; la gate des citations vérifie cette signature par rapport aux pages réellement récupérées pendant la session.
 
 ```
-/ohmy-research GLM-5.3 bénéficie-t-il vraiment du chain-of-thought pour les tâches de code ?
+/ohmy-research GLM-5.4 bénéficie-t-il vraiment du chain-of-thought pour les tâches de code ?
 ```
 
 #### /ohmy-security
@@ -207,9 +209,11 @@ La justification de chaque mécanisme se trouve dans [docs/council.md](docs/coun
 /ohmy-redteam https://staging.ourapp.io — chaîne complète, nous possédons le staging
 ```
 
-Le cadre est un garde-fou, pas un oracle d'autorisation : les hooks voient les commandes et dispatches de la session principale, pas l'intérieur des sous-agents. Il élève mécaniquement le niveau d'exigence, sans remplacer le jugement de l'opérateur.
+Le cadre est un garde-fou, pas un oracle d'autorisation : les hooks voient les commandes et dispatches de la session principale, pas l'intérieur des sous-agents ; sous Windows, installer la garde d'exécution facultative (`oh-my-zcode guard install --apply`) étend aussi aux sous-agents la couverture des lancements par nom nu des douze outils d'attaque reconnus (voir [exécution sous scope](docs/scoped-execution.md)) ; un shim supprimé ou modifié, par exemple par un antivirus, est signalé au démarrage de la session. Il élève mécaniquement le niveau d'exigence, sans remplacer le jugement de l'opérateur.
 
-### Les quatre gates
+La gate textuelle ferme les familles qu'elle nomme dans [exécution avec périmètre](docs/scoped-execution.md), à la section « Known limits of the text gate » ; ces familles restent ouvertes tant que la garde au niveau de l'exécution n'est pas installée ; une fois installée, celle-ci ferme un lancement par le nom nu de l'outil, et non un lancement dans un conteneur ou dans WSL, ni derrière un `PATH` qui place le vrai répertoire avant celui de la garde ou en retire celui de la garde, ni par un chemin vers le vrai fichier, ni, pendant une exécution armée, un lancement contre une cible armée par n'importe quel agent du projet.
+
+### Les cinq gates
 
 | Gate | Événement | Refuse |
 |---|---|---|
@@ -217,19 +221,22 @@ Le cadre est un garde-fou, pas un oracle d'autorisation : les hooks voient les c
 | **Citation** | `Stop` | `SOURCES: VERIFIED` citant une URL jamais récupérée pendant cette session (un échec de récupération ne compte jamais) |
 | **Findings** | `Stop` | `FINDINGS: VERIFIED` sans résultat attendu correspondant et fingerprint d'artefact récent pendant ce tour |
 | **Scope** | `PreToolUse` | les invocations d'attaque reconnues sans scope valide ; les formes d'exécution ou cibles non prises en charge ; les cibles déclarées hors périmètre ; les dispatches balisés sans URL explicitement autorisées |
+| **Plan** | `PreToolUse` (`Write`, `Edit`) | un fichier écrit hors de `.oh-my-zcode/` tant qu'un dossier de plan de la session contient un `plan.md` qui n'est pas PLAN READY |
 
 Détails des preuves, assertions sur les sorties attendues, artefacts construits et limites de l'hôte : [contrat de preuve](docs/proof.md). Formes de commandes prises en charge et identité des ressources citées : [exécution avec périmètre](docs/scoped-execution.md).
+
+La gate de plan est un garde-fou sur les appels `Write` et `Edit` du modèle lui-même, pas une frontière de sécurité : elle ne voit aucun autre moyen d'écrire un fichier — le shell, que la gate de scope lit ; les sous-agents, où aucun hook de plugin ne s'exécute ; un outil REPL, de workflow ou MCP que détient la session ; ou le hook d'un autre plugin qui réécrit le chemin après la décision de cette gate.
 
 ## Intégrations
 
 ### Dépendances et réseau
 
-L'environnement requis est un hôte ZCode et **Node.js 22+ dans `PATH`**. Le frontmatter des agents route les rôles intégrés vers les modèles ZAI Coding Plan `account:zai-individual-coding-plan/GLM-5.3` et `account:zai-individual-coding-plan/GLM-5.3-Flash`, au niveau d'effort déclaré. La disponibilité des modèles, les limites du compte et le trafic fournisseur dépendent du ZAI Coding Plan et de l'hôte ZCode. Rust, Cargo et un compilateur ne sont requis que pour le développement ; l'archive universelle n'en a pas besoin.
+L'environnement requis est un hôte ZCode et **Node.js 22+ dans `PATH`**. Le frontmatter des agents route les rôles intégrés vers les modèles ZAI Coding Plan `account:zai-individual-coding-plan/GLM-5.4` et `account:zai-individual-coding-plan/GLM-5.3-Flash`, au niveau d'effort déclaré. La disponibilité des modèles, les limites du compte et le trafic fournisseur dépendent du ZAI Coding Plan et de l'hôte ZCode. Rust, Cargo et un compilateur ne sont requis que pour le développement ; l'archive universelle n'en a pas besoin.
 
 Les intégrations suivantes sont facultatives et ne s'exécutent que si leur serveur MCP ou leur commande est utilisé :
 
 - `grep` se connecte à `https://mcp.grep.app` pour rechercher du code public.
-- `semgrep` nécessite l'exécutable `semgrep` dans `PATH` et lance `semgrep mcp`.
+- `semgrep` nécessite l'exécutable `semgrep` dans `PATH` et lance `semgrep mcp`. Quand la garde d'exécution Windows est installée, `semgrep mcp` en est exempté ; tout autre lancement de `semgrep` reste gardé.
 - `osv-scanner` nécessite l'exécutable `osv-scanner` dans `PATH` et lance `osv-scanner experimental-mcp`.
 - `codegraph` nécessite Node et npm. Depuis le dossier du plugin installé, activez-le avec `npm --prefix vendor/codegraph ci --omit=dev --no-audit --no-fund` ; npm peut alors télécharger le package verrouillé et sa dépendance de plateforme. Le lockfile indique que `@colbymchenry/codegraph` 1.5.0 est sous licence MIT. Son dépôt source n'est pas attesté dans ce checkout ; consultez la [fiche du registre npm](https://registry.npmjs.org/@colbymchenry%2Fcodegraph) plutôt que de supposer une URL de dépôt.
 
@@ -243,13 +250,17 @@ ZCode lit les déclarations des hooks au démarrage. Après installation ou mise
 
 | Événement et matcher | Effet |
 |---|---|
-| `SessionStart` (`startup`, `clear`, `compact`) | injecte la doctrine du pipeline |
+| `SessionStart` (`startup`, `clear`, `compact`) | injecte la doctrine du pipeline. Le démarrage de session `fork` n'est délibérément pas couvert (décision du propriétaire) : une session forkée ne réinjecte pas la doctrine. |
 | `PostToolUse` (`Bash`) | enregistre les preuves d'exécution |
 | `PostToolUse` (matchers de récupération/recherche Web) | enregistre les sources récupérées |
 | `PreToolUse` (`Bash`) | vérifie le scope et démarre la capture de preuve |
 | `PreToolUse` (`Agent`, `Task`) | enregistre les dispatches délégués |
+| `PreToolUse` (`Write`, `Edit`) | la gate de plan : refuse une écriture hors de `.oh-my-zcode/` tant qu'un plan de la session n'est pas PLAN READY |
+| `UserPromptSubmit` | démarre le pipeline depuis un message qui commence par `!plan` ou `!swarm` |
 | `Stop` | applique les gates de preuve, de citation et de constat avant toute conclusion |
 | `PostToolUseFailure` (`Bash`) | enregistre les commandes échouées |
+
+À partir de ZCode v3.17.1, les hooks `scope`, `dispatch` et de la gate de plan échouent en mode fermé (*fail closed*) : ils déclarent `onError: "deny"`, si bien que lorsque l'un de ces hooks échoue lui-même (code de sortie non nul, dépassement de délai ou sortie illisible par l'hôte), l'hôte bloque l'appel d'outil au lieu de poursuivre. Le plugin ne déclare aucune version minimale d'hôte ; sur un hôte antérieur à v3.17.1, le champ n'existe pas et cette garantie ne s'applique pas. Les six hooks enregistreurs — `proof_start`, `evidence`, `sources`, `session_start`, `stop` et `evidence_failure` — ne portent pas d'`onError` : ils conservent le comportement par défaut de l'hôte, et la défaillance de l'un d'eux ne bloque rien.
 
 Si un empaqueteur officiel a supprimé le bit exécutable, le lanceur restaure `chmod +x` sur le binaire POSIX sélectionné. Il ne modifie que les permissions locales et ne télécharge aucun remplacement.
 
@@ -260,10 +271,12 @@ Le plugin déclare **cinq** serveurs MCP dans [`.zcode-plugin/plugin.json`](.zco
 | Serveur | Transport | Rôle |
 |---|---|---|
 | `scope` | stdio (`node ${ZCODE_PLUGIN_ROOT}/bin/launch.mjs scope-mcp`) | périmètre d'autorisation : `get_scope` (lecture seule, indique si le scope est armé/expiré avec une indication de réarmement) et `revoke` (désarme immédiatement) |
-| `semgrep` | stdio (`semgrep mcp`) | analyse statique — nécessite le binaire `semgrep` : `pip install semgrep` |
+| `semgrep` | stdio (`semgrep mcp`) | analyse statique — nécessite le binaire `semgrep` : `pip install semgrep` ; exempté de la garde d'exécution Windows quand elle est installée |
 | `osv-scanner` | stdio (`osv-scanner experimental-mcp`) | analyse des CVE de dépendances — nécessite le binaire `osv-scanner` : `scoop install osv-scanner` |
 | `grep` | http (`https://mcp.grep.app`) | recherche de code dans les dépôts publics, sans binaire |
 | `codegraph` | stdio (package Node externe) | indexation locale du code ; installez ses dépendances verrouillées comme indiqué dans le [guide de distribution](docs/distribution.md#optional-external-servers) |
+
+Mesuré le 2026-11-29 sur le serveur construit, et lu dans le bundle hôte installé (`zcode.cjs` du 2026-11-22) : l'hôte ajoute un membre `_meta` à chaque `tools/call` qu'il envoie. Le serveur `scope` de la 3.0.0 le refusait : `get_scope` échouait en session réelle avec `-32602 Invalid tool parameters` (trois appels dans le journal de session du 2026-11-23), et `revoke`, refusé de la même façon quand la trame de l'hôte était envoyée au serveur construit, laissait un périmètre armé en place jusqu'à son expiration au bout de 60 minutes. Depuis la 4.0.0, le serveur accepte `_meta` et ignore son contenu ; tout autre membre que la spécification ne définit pas pour les paramètres de `tools/call` reste refusé. `revoke` répond désormais `revoked: false` quand il n'y avait aucun fichier de périmètre à supprimer ; la 3.0.0 répondait `revoked: true`.
 
 L'indisponibilité d'un serveur externe est isolée : le serveur intégré `scope` et les gates restent indépendants. Codegraph nécessite Node ; le runtime de première partie n'en dépend pas.
 
@@ -275,20 +288,20 @@ La famille des rédacteurs garantit qu'aucun orchestrateur ne tient le stylo : �
 
 | | Agent | Rôle | Modèle / effort |
 |---|---|---|---|
-| 🟣 | `plan-critic` | vérifie le plan avant la première ligne de code | `glm-5.3` / max |
-| 🟣 | `scaffold-critic` | vérifie le scaffold de reconnaissance avant la création du plan | `glm-5.3` / max |
+| 🟣 | `plan-critic` | vérifie le plan avant la première ligne de code | `glm-5.4` / max |
+| 🟣 | `scaffold-critic` | vérifie le scaffold de reconnaissance avant la création du plan | `glm-5.4` / max |
 | 🔵 | `explorer` | reconnaissance en lecture seule avant tout scaffold | `glm-5.3-flash` / max |
-| 🔵 | `scaffold-writer` | rédige `scaffold.md` à partir des constats de l'explorer — ne rend jamais de verdict | `glm-5.3` / max |
-| 🔵 | `plan-writer` | rédige ou révise `plan.md` — ne rend jamais de verdict | `glm-5.3` / max |
-| 🔵 | `draft-writer` | rédige le rapport de recherche `report.md` — ne signe jamais | `glm-5.3` / max |
-| 🔵 | `builder` | implémente sans jamais se valider lui-même | `glm-5.3` / max |
-| 🟡 | `reviewer` | lecture seule, commit d'abord, verdict verrouillé | `glm-5.3` / max |
+| 🔵 | `scaffold-writer` | rédige `scaffold.md` à partir des constats de l'explorer — ne rend jamais de verdict | `glm-5.4` / max |
+| 🔵 | `plan-writer` | rédige ou révise `plan.md` — ne rend jamais de verdict | `glm-5.4` / max |
+| 🔵 | `draft-writer` | rédige le rapport de recherche `report.md` — ne signe jamais | `glm-5.4` / max |
+| 🔵 | `builder` | implémente sans jamais se valider lui-même | `glm-5.4` / max |
+| 🟡 | `reviewer` | lecture seule, commit d'abord, verdict verrouillé | `glm-5.4` / max |
 | 🟠 | `verifier` | signe sur la base des preuves d'exécution | `glm-5.3-flash` / max |
 | 🟠 | `source-verifier` | confronte chaque affirmation à sa source | `glm-5.3-flash` / max |
 | 🟠 | `finding-verifier` | réexécute les constats de sécurité sans refaire le raisonnement | `glm-5.3-flash` / max |
-| 🟣 | `council-analyst` | juge du conseil — angle faisabilité, critères définis à l'aveugle avant lecture | `glm-5.3` / max |
-| 🟣 | `council-skeptic` | juge du conseil — angle risques, argument honnête le plus solide contre l'idée | `glm-5.3` / max |
-| 🟣 | `council-strategist` | juge du conseil — angle valeur, l'idée doit-elle exister ? | `glm-5.3` / max |
+| 🟣 | `council-analyst` | juge du conseil — angle faisabilité, critères définis à l'aveugle avant lecture | `glm-5.4` / max |
+| 🟣 | `council-skeptic` | juge du conseil — angle risques, argument honnête le plus solide contre l'idée | `glm-5.4` / max |
+| 🟣 | `council-strategist` | juge du conseil — angle valeur, l'idée doit-elle exister ? | `glm-5.4` / max |
 | 🔵 | `council-innovator` | créatif du conseil — angles nouveaux sur l'idée | `glm-5.3-flash` / max |
 | 🔵 | `council-explorer` | créatif du conseil — territoires inexplorés, idéation avant lecture | `glm-5.3-flash` / max |
 | 🟢 | `vision` | les yeux de la session — description en lecture seule d'une image, jamais un verdict | `glm-5.3-flash` / max |
@@ -304,6 +317,8 @@ Routage mesuré (tous les sièges utilisent `max` selon le réglage du propriét
 | Finding Verifier | `glm-5.3` | max | la vérification contradictoire élimine 49,5 % des candidats (OpenAnt) ; le simple raisonnement à nouveau supprime 22,25 % de vrais positifs (Sifting the Noise) ; coût de max accepté : 28,67 points par revue |
 | ⛔ Interdit pour juger | `glm-5-turbo` | — | 3 % de faux OK ; seul modèle à avoir approuvé du code défectueux |
 
+Le tableau ci-dessus rapporte ce qui a été mesuré sur `glm-5.3`. Les réglages actifs en diffèrent par décision du propriétaire et ne sont pas mesurés : depuis le 2026-11-23, les dix sièges indiqués avec `glm-5.4` dans le tableau des rôles utilisent GLM-5.4, et depuis le 2026-09-22, les trois sièges vérificateurs utilisent `glm-5.3-flash`. Valeurs actuelles et statut : [docs/routing.md](docs/routing.md).
+
 Ne routez jamais un rôle vers `glm-5.2`, `glm-5.1`, `glm-5` ou `glm-4.5-air` : dans le Coding Plan, ce sont des **alias** qui répondent comme `glm-5.3` ou `glm-4.7` ; la « diversité des modèles » serait fictive.
 
 Réglez `max_tokens` sur **131072**, le plafond documenté, et jamais en dessous. La facturation porte sur les tokens générés, pas sur la limite autorisée ; une réponse tronquée ne peut pas porter de verdict.
@@ -313,7 +328,7 @@ Réglez `max_tokens` sur **131072**, le plafond documenté, et jamais en dessous
 Le modèle et le niveau de réflexion de chaque rôle sont déclarés au même endroit : le frontmatter de l'agent dans `agents/*.md`.
 
 ```yaml
-model: account:zai-individual-coding-plan/GLM-5.3
+model: account:zai-individual-coding-plan/GLM-5.4
 thoughtLevel: max
 ```
 
@@ -330,9 +345,9 @@ Le plugin installé contient les surfaces publiques suivantes :
 | `.zcode-plugin/plugin.json` | métadonnées du plugin et déclarations MCP |
 | `agents/` | 17 rôles et leur frontmatter ZAI Coding Plan |
 | `commands/` | six commandes slash |
-| `skills/` | six skills de pipeline et de revue |
+| `skills/` | huit skills de pipeline et de revue |
 | `hooks/hooks.json` | matchers de hooks de l'hôte et appels au lanceur |
-| `bin/` | lanceur Node et cinq binaires de plateforme fournis dans l'archive 3.0.0 |
+| `bin/` | lanceur Node, cinq binaires de plateforme et le shim de garde d'exécution Windows (`oh-my-zcode-guard.exe`) fournis dans l'archive 4.0.0 |
 | `docs/brand/` | bannière et icône Oh My Zcode |
 | `vendor/codegraph/` | manifeste et lockfile du package npm facultatif |
 
@@ -369,11 +384,11 @@ Exécutez ces commandes depuis la racine du dépôt. Le développement nécessit
 
 ### Versionnage
 
-Le versionnage suit [docs/versioning.md](docs/versioning.md) — la branche 1.x est terminée et l'ère MCP 2.x a été publiée (2026-08-21). La version 3.0.0 actuelle privilégie la marketplace universelle et conserve cinq packages natifs actifs, un par plateforme, comme alternative sans Node. Une correction de même version nécessite une réinstallation propre, en ne gardant qu'une seule copie.
+Le versionnage suit [docs/versioning.md](docs/versioning.md) — la branche 1.x est terminée et l'ère MCP 2.x a été publiée (2026-08-21). La version 4.0.0 actuelle privilégie la marketplace universelle et conserve cinq packages natifs actifs, un par plateforme, comme alternative sans Node. Une correction de même version nécessite une réinstallation propre, en ne gardant qu'une seule copie.
 
 ## Désinstallation
 
-Dans **Settings → Plugins → oh-my-zcode → uninstall**. Les données d'exécution restent dans `.oh-my-zcode/`.
+Dans **Settings → Plugins → oh-my-zcode → uninstall**. Les données d'exécution restent dans `.oh-my-zcode/`. Sous Windows, si vous avez installé la garde d'exécution, lancez `oh-my-zcode guard uninstall --apply` avant de désinstaller le plugin (ou, après une désinstallation par l'hôte, retirez à la main le dossier de garde de votre `PATH` utilisateur).
 
 ## Licence
 

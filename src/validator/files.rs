@@ -57,6 +57,14 @@ pub(super) fn frontmatter<T: DeserializeOwned>(
     report.record(result)
 }
 
+/// The members of a comma-separated frontmatter list, trimmed, without the empty ones.
+pub(super) fn list(field: &str) -> impl Iterator<Item = &str> {
+    field
+        .split(',')
+        .map(str::trim)
+        .filter(|member| !member.is_empty())
+}
+
 pub(super) fn entries(path: &Path) -> Result<Vec<PathBuf>, ValidationError> {
     let entries = fs::read_dir(path).map_err(|source| ValidationError::Io {
         path: path.to_owned(),
@@ -71,13 +79,6 @@ pub(super) fn entries(path: &Path) -> Result<Vec<PathBuf>, ValidationError> {
         })?;
     paths.sort();
     Ok(paths)
-}
-
-pub(super) fn native_command(command: &str) -> bool {
-    matches!(
-        command,
-        "${ZCODE_PLUGIN_ROOT}/bin/oh-my-zcode" | "${ZCODE_PLUGIN_ROOT}/bin/oh-my-zcode.exe"
-    )
 }
 
 pub(super) fn reference(root: &Path, target: &str, report: &mut ValidationReport, packaged: bool) {
@@ -133,7 +134,7 @@ pub(super) fn required_file(root: &Path, relative: &str, report: &mut Validation
     } else {
         report
             .errors
-            .push(format!("universal runtime payload missing: {relative}"));
+            .push(format!("packaged runtime payload missing: {relative}"));
     }
 }
 

@@ -1,6 +1,6 @@
 use clap::ValueEnum;
 
-#[derive(Clone, Copy, Debug, ValueEnum)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
 pub(crate) enum Target {
     #[value(name = "x86_64-pc-windows-msvc")]
     WindowsX64,
@@ -37,6 +37,14 @@ impl Target {
         match self {
             Self::WindowsX64 => "oh-my-zcode.exe",
             Self::MacosX64 | Self::MacosArm64 | Self::LinuxX64 | Self::LinuxArm64 => "oh-my-zcode",
+        }
+    }
+
+    /// The execution-guard shim shipped beside the runtime, on Windows only.
+    pub(crate) const fn guard_executable(self) -> Option<&'static str> {
+        match self {
+            Self::WindowsX64 => Some("oh-my-zcode-guard.exe"),
+            Self::MacosX64 | Self::MacosArm64 | Self::LinuxX64 | Self::LinuxArm64 => None,
         }
     }
 

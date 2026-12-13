@@ -1,4 +1,4 @@
-use crate::support::{Fixture, LINUX_ARM64, MACOS_X64, TARGETS, TestResult, VERSION};
+use crate::support::{Fixture, LINUX_ARM64, MACOS_X64, TARGETS, TestResult, VERSION, WINDOWS};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, fs, io::Read, path::Path};
@@ -74,6 +74,9 @@ fn assert_runtime_entries(archive: &mut zip::ZipArchive<fs::File>) -> TestResult
         assert_eq!(binary.unix_mode().map(|mode| mode & 0o777), Some(0o755));
     }
     assert!(names.contains(&"oh-my-zcode/bin/launch.mjs".to_owned()));
+    assert!(
+        names.contains(&"oh-my-zcode/bin/x86_64-pc-windows-msvc/oh-my-zcode-guard.exe".to_owned())
+    );
     assert!(names.contains(&"oh-my-zcode/README_CN.md".to_owned()));
     assert!(names.contains(&"oh-my-zcode/README_FR.md".to_owned()));
     assert!(names.contains(&"oh-my-zcode/docs/brand/banner.png".to_owned()));
@@ -138,6 +141,18 @@ fn rejects_missing_runtime_before_publishing_universal_output() -> TestResult {
     let output = fixture.run_universal()?;
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).contains(MACOS_X64));
+    assert!(!fixture.universal_output().exists());
+    Ok(())
+}
+
+#[test]
+fn rejects_missing_windows_guard_shim_in_universal_package() -> TestResult {
+    let fixture = Fixture::new()?;
+    fs::remove_file(fixture.binaries.join(WINDOWS).join("oh-my-zcode-guard.exe"))?;
+
+    let output = fixture.run_universal()?;
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("oh-my-zcode-guard.exe"));
     assert!(!fixture.universal_output().exists());
     Ok(())
 }

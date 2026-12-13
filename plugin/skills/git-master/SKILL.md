@@ -1,7 +1,7 @@
 ---
 name: git-master
-description: MUST USE for ANY git operation — commits, rebases, history questions. Detects the repo's own commit style and enforces atomic, staged-by-name, secret-free commits; rewrites only local history with a named way back; answers history questions with cited evidence (hash, subject, file, line). Triggers on commit, rebase, squash, "who wrote", "when was X added", "find the commit that", or touching .gitignore / conflict markers.
-when_to_use: before any git command that writes, and for any question about repository history
+description: MUST USE for ANY git operation — commits, rebases, history questions. Enforces atomic, secret-free commits in the repo's own style and answers history questions with cited evidence.
+when_to_use: before any git command, and for any history question
 ---
 
 # git-master: the doctrine

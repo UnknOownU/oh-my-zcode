@@ -12,7 +12,7 @@ You are the orchestrator. You do not attack yourself and you do not confirm find
 
 ## Why this command exists
 
-False positives are the plague of security tooling. Adversarial verification eliminated **49.5%** of flagged candidates (OpenAnt); on CVE-Bench the ZAP scanner exploited **0 CVEs** while agents reached 13% — tool output alone is allegation, reproduction is fact. Conversely, verification that merely re-reasons suppresses **22.25%** of true positives (Sifting the Noise: FPR 23.0% -> 6.3% when verification actually executes). So this pipeline re-executes, and separates the finder from the verifier.
+False positives are the plague of security tooling: tool output alone is allegation, reproduction is fact, and verification that merely re-reasons also throws away real findings. So this pipeline re-executes, and separates the finder from the verifier.
 
 ## Step 0: MODE
 
@@ -27,6 +27,8 @@ Freeze the scope to `.oh-my-zcode/security/<run>/scope.json`. Anything discovere
 
 ## Step 0.6: PREFLIGHT
 
+On Windows, check whether the session-start context carries a `GUARD oh-my-zcode:` line. If absent, the execution-level guard is installed and current (or the host is not Windows). If present, the guard is absent, out of date, or has a shim removed or altered (for instance by an antivirus): tell the user, ask for explicit confirmation, and only on their yes run the printed `"<exe>" guard install --apply` command — then remind them to fully quit and relaunch ZCode before relying on the guards in the Bash tool. If that command reports files in use, tell the user to fully quit ZCode and run it once more.
+
 Check which of the security tools are on PATH: nuclei, semgrep, sqlmap, nmap, ffuf. Report exactly what is missing and adapt: no sqlmap -> manual injection payloads via curl; nothing active available -> SAST-only, and say so.
 
 ## Step 1: FRAME it
@@ -39,7 +41,7 @@ Build the attack plan by WSTG angle families. Delegate to `plan-critic` (three r
 
 ## Step 3: RECON
 
-One agent builds `.oh-my-zcode/security/<YYYYMMDD-HHMM>_<slug>_<session8>/surface.md`: endpoints, parameters, authentication, tech stack.
+One agent builds `.oh-my-zcode/security/<YYYYMMDD-HHMM>_<slug>_<session8>/surface.md`: endpoints, parameters, authentication, tech stack. <session8> is the eight characters after `sess_` in the session id; the model reads its id in `ZCODE_SESSION_ID`, the Bash tool's environment, for example with `echo "$ZCODE_SESSION_ID"`.
 
 The surface map decides the team: it fits one page -> a **single attacker**; otherwise up to **3 attackers by family** (injection / auth+session / authorization+business logic).
 
@@ -84,7 +86,7 @@ The findings gate checks that a verification command ran this turn; signing with
 1. **Scope-lock is absolute.** Nothing outside the frozen scope is ever tested.
 2. **One-way flow.** No debate between agents.
 3. **The attacker never confirms its own findings.**
-4. **Same model everywhere**; judging roles never on `glm-5-turbo` (3% measured false-OK).
+4. **Same model everywhere**; judging roles never on `glm-5-turbo`.
 5. **Never sign on a subagent's trace.** Only commands run in this session count.
 6. **Rate limits on every tool, always.**
 7. **A finding without executed proof does not exist.**

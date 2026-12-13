@@ -14,8 +14,8 @@ the Reviewer judges in a fresh context. An idea has no such protection anywhere 
 `/ohmy-plan` critiques a plan for *code that will be written*, and nothing critiques the idea
 *before it becomes a plan*. The council is that missing front gate — and since an idea has no
 code to execute and no source to fetch, its evidence is the independent judgment itself. So the
-design question is entirely: **how do you get five judgments that are worth more than one,
-from one model?**
+design question is entirely: **how do you get judgments that are worth more than one,
+from judges that share a model?**
 
 ## The five lenses
 
@@ -89,9 +89,9 @@ that effect by copying the Builder's explanations into it"). The briefing is the
 through which the members see the idea; whatever bias it carries reaches all five
 identically — the correlated-error problem below, injected by the orchestrator.*
 
-### 6. Same model, five lenses — diversity is the prompt, never the model
+### 6. Two models, five lenses — diversity is the prompt, never the model
 
-All five members run `glm-5.3`. The routing table below is an **unmeasured default**.
+The three judges run `glm-5.4` (owner decision, 2026-11-23) and the two creatives run `glm-5.3-flash` (owner setting, 2026-09-22). The routing table below is an **unmeasured default**: no measurement exists for a council role, and nothing has been measured on `glm-5.4`.
 
 *Evidence: on the Coding Plan, `glm-5.2`/`glm-5.1`/`glm-5` are aliases answering as glm-5.3
 and `glm-4.5-air` answers as glm-4.7 — "model diversity" would be the same model under several
@@ -107,8 +107,8 @@ that separation is real), errors correlate (that is the measured limit, stated b
 
 | Member | Model | Effort | Basis |
 |---|---|---|---|
-| analyst / skeptic / strategist | `glm-5.3` | `max` | owner setting 2026-09-21 — every seat at max (the reviewer analogy pointed to high, the measured 6.2% false-reject configuration) |
-| innovator / explorer | `glm-5.3` | `max` | analogy with builder (producers at max) |
+| analyst / skeptic / strategist | `glm-5.4` | `max` | owner decision 2026-11-23 — every seat at max by owner setting 2026-09-21 (the reviewer analogy pointed to high, the measured 6.2% false-reject configuration on `glm-5.3`) |
+| innovator / explorer | `glm-5.3-flash` | `max` | owner setting 2026-09-22 (fast tier) — analogy with builder (producers at max) |
 
 No measurement exists for a council role. The defaults follow the closest measured neighbors
 and every member file says so. Never `glm-5-turbo` on a judging seat (3% measured false-OK,
@@ -155,5 +155,7 @@ the only model to have approved broken code); never an alias name (fake diversit
 ├── briefing.md     the frozen, neutral material the members read
 └── report.md       verdicts, convergence, minority views, proposals, divergence
 ```
+
+<session8> is the eight characters after `sess_` in the session id; the model reads its id in `ZCODE_SESSION_ID`, the Bash tool's environment, for example with `echo "$ZCODE_SESSION_ID"`.
 
 The council writes no evidence log — there is nothing to gate. The two files are the run.

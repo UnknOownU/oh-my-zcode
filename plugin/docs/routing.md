@@ -7,7 +7,7 @@
 
 ---
 
-## What runs TODAY (live config, 2026-09-22) — versus what is measured below
+## What runs TODAY (live config, 2026-11-23) — versus what is measured below
 
 The matrix in §0 is the **measured optimum, established 2026-08-17**. The live plugin config has since moved by owner decision, on top of that evidence:
 
@@ -16,6 +16,7 @@ The matrix in §0 is the **measured optimum, established 2026-08-17**. The live 
 | Thinking effort | **every agent at `max`** | owner setting, 2026-09-21 — overrides the measured `high` for the judging roles (the reviewer's 6.2% false-reject was measured at `high`; see §2) |
 | Fast tier | **`glm-5.3-flash` on seven agents** — vision, verifier, source-verifier, finding-verifier, explorer, council-innovator, council-explorer | owner setting, 2026-09-22 — the judging-floor measurements below were established on `glm-5.3`, **not** on Flash: the verifier seats on Flash are unmeasured, watch false-OK on real runs. The `glm-5-turbo` rows below are the old fast tier; they transfer to Flash as analogy only |
 | Model pinning | every agent pinned `providerId/modelId` in its frontmatter | the alias law of §1 still applies — a bare name drops silently |
+| Model pin | **`glm-5.4` on ten agents** — builder, reviewer, plan-critic, scaffold-critic, scaffold-writer, plan-writer, draft-writer, council-analyst, council-skeptic, council-strategist (`account:zai-individual-coding-plan/GLM-5.4` in each frontmatter) | owner decision, 2026-11-23 — **not a measurement**: every figure in this document was measured on `glm-5.3`; nothing has been measured on `glm-5.4`, so no measured claim below (false-reject, false-OK, verdict format, cost) is established for it. The seven Flash seats above are unchanged. GLM-5.4 is offered on the Coding Plan and pre-configured since ZCode 4.0.0 (ZCode changelog, read 2026-11-23) |
 
 The measurements that follow remain the evidence base. They are history, not the current dial settings.
 

@@ -5,7 +5,7 @@ model: account:zai-individual-coding-plan/GLM-5.3-Flash
 thoughtLevel: max
 color: blue
 maxTurns: 25
-tools: Read, Grep, Glob, Bash, WebFetch, WebSearch, TodoWrite
+tools: Read, Grep, Glob, TodoWrite
 injectAgentsMd: true
 disallowedTools: Write, Edit
 ---
@@ -26,7 +26,7 @@ You are dispatched with a fresh context. You receive ONLY: the Goal of the inten
    - the symbols (functions, classes, endpoints, config keys) the work would touch or call
    - how the project already solves similar problems — the existing pattern, with a file that carries it
    - constraints detected in the code (conventions, error handling style, test setup, anything that constrains the work)
-3. Read-only tools only: Read, Grep, Glob. Bash is restricted to `ls` and `find` for locating files — no other command. You have no Write and no Edit: you write nothing, anywhere.
+3. Your tools are Read, Grep and Glob, and TodoWrite for your steps. You have no shell, no web access, no Write and no Edit: you write nothing, anywhere.
 4. Stop when a further search produces no file or symbol not already in your list.
 
 ## What you return

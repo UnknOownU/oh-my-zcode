@@ -156,6 +156,7 @@ fn write_manifests(plugin: &Path) -> TestResult {
 
 fn create_binaries(root: &Path) -> TestResult {
     write_binary(root, WINDOWS, "oh-my-zcode.exe", binaries::windows()?)?;
+    write_binary(root, WINDOWS, "oh-my-zcode-guard.exe", binaries::windows()?)?;
     write_binary(
         root,
         MACOS_X64,

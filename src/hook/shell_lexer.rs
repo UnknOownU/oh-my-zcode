@@ -1,5 +1,12 @@
 use std::{iter::Peekable, str::Chars};
 
+use super::shell_expansion::{
+    Collected, Quote, arithmetic_expression, bracketed, collect_backticked, collect_braced,
+    collect_parenthesized, command_substitution, is_blank, next_significant,
+};
+use super::shell_parameter::parameter_body;
+use super::shell_substitution::inspectable_substitution;
+
 #[derive(Debug, Default, Clone)]
 pub(super) struct Word {
     pub text: String,
@@ -12,19 +19,17 @@ pub(super) struct Lexed {
     pub substitutions: Vec<String>,
 }
 
-#[derive(Debug, Clone, Copy)]
-enum Quote {
-    None,
-    Single,
-    Double,
-}
-
 struct Lexer<'a> {
     chars: Peekable<Chars<'a>>,
     word: Word,
     words: Vec<Word>,
     output: Lexed,
     quote: Quote,
+    /// Whether a quote opened the current word, an empty pair included: then a `#` is word text.
+    opened: bool,
+    /// Whether the current word holds a backslash kept as one: then the next escape keeps its
+    /// backslash too, as in a Windows path, without reading the word again.
+    backslash: bool,
 }
 
 pub(super) fn lex(command: &str) -> Result<Lexed, &'static str> {
@@ -37,6 +42,8 @@ pub(super) fn lex(command: &str) -> Result<Lexed, &'static str> {
         words: Vec::new(),
         output: Lexed::default(),
         quote: Quote::None,
+        opened: false,
+        backslash: false,
     };
     while let Some(ch) = lexer.chars.next() {
         lexer.consume(ch)?;
@@ -50,6 +57,8 @@ pub(super) fn lex(command: &str) -> Result<Lexed, &'static str> {
 
 impl Lexer<'_> {
     fn word(&mut self) {
+        self.opened = false;
+        self.backslash = false;
         if !self.word.text.is_empty() || self.word.dynamic {
             self.words.push(std::mem::take(&mut self.word));
         }
@@ -62,13 +71,20 @@ impl Lexer<'_> {
         }
     }
 
+    /// A character of the current word. A backslash is remembered, so that an escape is not
+    /// read against the whole word again.
+    fn push(&mut self, ch: char) {
+        self.backslash |= ch == '\\';
+        self.word.text.push(ch);
+    }
+
     fn consume(&mut self, ch: char) -> Result<(), &'static str> {
         match self.quote {
             Quote::Single => {
                 if ch == '\'' {
                     self.quote = Quote::None;
                 } else {
-                    self.word.text.push(ch);
+                    self.push(ch);
                 }
             }
             Quote::Double => self.double(ch)?,
@@ -83,19 +99,21 @@ impl Lexer<'_> {
             '\\' => self.escape()?,
             '$' => self.dollar()?,
             '`' => self.backtick()?,
-            _ => self.word.text.push(ch),
+            _ => self.push(ch),
         }
         Ok(())
     }
 
+    /// Outside quotes. A backslash-newline pair is removed before anything reads the word:
+    /// it is a line continuation for bash, never an escape and never a path's backslash.
     fn unquoted(&mut self, ch: char) -> Result<(), &'static str> {
+        if ch == '\\' && self.chars.peek() == Some(&'\n') {
+            self.chars.next();
+            return Ok(());
+        }
         match ch {
-            '\'' => {
-                self.quote = Quote::Single;
-                Ok(())
-            }
-            '"' => {
-                self.quote = Quote::Double;
+            '\'' | '"' => {
+                self.open_quote(ch);
                 Ok(())
             }
             '\\' => self.escape(),
@@ -105,40 +123,97 @@ impl Lexer<'_> {
         }
     }
 
+    /// An apostrophe or a double quote opens the current word, which may stay empty.
+    fn open_quote(&mut self, ch: char) {
+        self.quote = if ch == '\'' {
+            Quote::Single
+        } else {
+            Quote::Double
+        };
+        self.opened = true;
+    }
+
     fn separator_or_text(&mut self, ch: char) -> Result<(), &'static str> {
-        if "\n;|&()".contains(ch) {
-            self.segment();
+        if self.command_structure(ch)? {
             return Ok(());
         }
         match ch {
-            '<' | '>' => {
-                self.word();
-                self.words.push(Word {
-                    text: ch.to_string(),
-                    dynamic: false,
-                });
-            }
-            '#' if self.word.text.is_empty() => {
-                let _ = self.chars.by_ref().find(|next| *next == '\n');
-                self.segment();
-            }
+            '#' if self.begins_word() => self.comment(),
             '\0' => return Err("NUL in shell input"),
-            _ if ch.is_whitespace() => self.word(),
-            _ => self.word.text.push(ch),
+            _ if is_blank(&mut self.chars, ch) => self.word(),
+            _ => self.push(ch),
         }
+        Ok(())
+    }
+
+    /// Whether a word begins here: at a line start and after a blank or an operator. Nothing
+    /// was read into it, no expansion stands in it, and no quote opened it.
+    fn begins_word(&self) -> bool {
+        self.word.text.is_empty() && !self.word.dynamic && !self.opened
+    }
+
+    /// A `#` at the begin of a word: a comment to the end of the line.
+    fn comment(&mut self) {
+        let _ = self.chars.by_ref().find(|next| *next == '\n');
+        self.segment();
+    }
+
+    /// An operator character: `<` and `>` are redirections, `((` opens an arithmetic
+    /// command, and every character of `"\n;|&()"` ends the segment.
+    fn command_structure(&mut self, ch: char) -> Result<bool, &'static str> {
+        if ch == '<' || ch == '>' {
+            return self.redirection(ch).map(|()| true);
+        }
+        if ch == '(' && next_significant(&mut self.chars) == Some('(') {
+            self.chars.next();
+            let expression = collect_parenthesized(&mut self.chars)?;
+            return arithmetic_expression(&expression).map(|()| true);
+        }
+        if !"\n;|&()".contains(ch) {
+            return Ok(false);
+        }
+        self.segment();
+        Ok(true)
+    }
+
+    /// `<` or `>`: a word of its own, so that `head()` sees the redirection. A parenthesis
+    /// that follows it directly opens a process substitution, read like a command
+    /// substitution; the word goes on after it, as it does for bash. After `<<<` bash answers
+    /// a syntax error on that parenthesis, not a here-string: nothing runs either way.
+    fn redirection(&mut self, ch: char) -> Result<(), &'static str> {
+        self.word();
+        self.words.push(Word {
+            text: ch.to_string(),
+            dynamic: false,
+        });
+        if next_significant(&mut self.chars) != Some('(') {
+            return Ok(());
+        }
+        self.chars.next();
+        let body = collect_parenthesized(&mut self.chars)?;
+        self.inspect_and_push(body)?;
+        self.word.dynamic = true;
+        Ok(())
+    }
+
+    /// A collected command-substitution body: refused when its end is in doubt, then pushed
+    /// to be inspected like any other command text.
+    fn inspect_and_push(&mut self, body: String) -> Result<(), &'static str> {
+        inspectable_substitution(&body)?;
+        self.output.substitutions.push(body);
         Ok(())
     }
 
     fn escape(&mut self) -> Result<(), &'static str> {
         if self.literal_backslash() {
-            self.word.text.push('\\');
+            self.push('\\');
             return Ok(());
         }
         let Some(ch) = self.chars.next() else {
             return Err("trailing escape");
         };
         if ch != '\n' {
-            self.word.text.push(ch);
+            self.push(ch);
         }
         Ok(())
     }
@@ -150,23 +225,24 @@ impl Lexer<'_> {
                 .peek()
                 .is_some_and(|ch| !"$`\"\\\n".contains(*ch));
         }
-        self.word.text.ends_with(':')
-            || self.word.text.contains('\\')
+        self.backslash
+            || self.word.text.ends_with(':')
             || matches!(self.word.text.as_str(), "." | "..")
     }
 
     fn dollar(&mut self) -> Result<(), &'static str> {
         self.word.dynamic = true;
-        match self.chars.peek() {
-            Some('(') => {
+        match next_significant(&mut self.chars) {
+            Some('(') => self.substitution(),
+            Some('[') => {
                 self.chars.next();
-                let body = self.parenthesized()?;
-                self.output.substitutions.push(body);
+                let expression = bracketed(&mut self.chars)?;
+                arithmetic_expression(&expression)
             }
             Some('{') => {
                 self.chars.next();
-                let body = self.braced()?;
-                self.output.substitutions.push(body);
+                let body = collect_braced(&mut self.chars)?;
+                parameter_body(&body, 1, &mut self.output.substitutions)
             }
             _ => {
                 while self
@@ -176,80 +252,25 @@ impl Lexer<'_> {
                 {
                     self.chars.next();
                 }
+                Ok(())
             }
         }
-        Ok(())
     }
 
-    fn braced(&mut self) -> Result<String, &'static str> {
-        let mut body = String::new();
-        let mut depth = 1_u32;
-        for ch in self.chars.by_ref() {
-            match ch {
-                '{' => depth += 1,
-                '}' => depth -= 1,
-                _ => {}
-            }
-            if depth == 0 {
-                return Ok(body);
-            }
-            if depth > 32 {
-                return Err("parameter nesting limit exceeded");
-            }
-            body.push(ch);
+    /// `$(` outside a body: an arithmetic expression is checked, a command body is
+    /// inspected and pushed.
+    fn substitution(&mut self) -> Result<(), &'static str> {
+        self.chars.next();
+        match command_substitution(&mut self.chars)? {
+            Collected::Arithmetic(expression) => arithmetic_expression(&expression),
+            Collected::Command(body) => self.inspect_and_push(body),
         }
-        Err("unterminated parameter expansion")
     }
 
     fn backtick(&mut self) -> Result<(), &'static str> {
-        let mut body = String::new();
-        for ch in self.chars.by_ref() {
-            if ch == '`' {
-                self.output.substitutions.push(body);
-                self.word.dynamic = true;
-                return Ok(());
-            }
-            body.push(ch);
-        }
-        Err("unterminated command substitution")
-    }
-
-    fn parenthesized(&mut self) -> Result<String, &'static str> {
-        let mut body = String::new();
-        let mut depth = 1_u32;
-        let mut quote = Quote::None;
-        let mut escaped = false;
-        for ch in self.chars.by_ref() {
-            if escaped {
-                body.push(ch);
-                escaped = false;
-                continue;
-            }
-            if ch == '\\' {
-                escaped = true;
-                body.push(ch);
-                continue;
-            }
-            update_nested(ch, &mut quote, &mut depth);
-            if depth == 0 {
-                return Ok(body);
-            }
-            if depth > 32 {
-                return Err("command nesting limit exceeded");
-            }
-            body.push(ch);
-        }
-        Err("unterminated command substitution")
-    }
-}
-
-fn update_nested(ch: char, quote: &mut Quote, depth: &mut u32) {
-    match (*quote, ch) {
-        (Quote::Single, '\'') | (Quote::Double, '"') => *quote = Quote::None,
-        (Quote::None, '\'') => *quote = Quote::Single,
-        (Quote::None, '"') => *quote = Quote::Double,
-        (Quote::None, '(') => *depth += 1,
-        (Quote::None, ')') => *depth -= 1,
-        _ => {}
+        let body = collect_backticked(&mut self.chars)?;
+        self.output.substitutions.push(body);
+        self.word.dynamic = true;
+        Ok(())
     }
 }

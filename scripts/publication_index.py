@@ -52,7 +52,9 @@ Node.js may still be required by optional integrations.</p>
 A ZIP URL or this HTML page cannot be used as an Add marketplace source.
 For a local install, create the marketplace wrapper described in the
 <a href="https://github.com/UnknOownU/oh-my-zcode/blob/main/plugin/docs/distribution.md">installation guide</a>.</p>
-<h2>Updates</h2><p>This correction keeps version 3.0.0. Uninstall an existing copy and install the corrected package once;
-an equal version does not trigger an update. For future releases, refresh your marketplace in ZCode's Plugins settings and install the update offered by the host.
-Then fully quit and relaunch ZCode and start a new session. The plugin's update notice does not install updates.</p>
+<h2>Updates</h2><p>Refresh your marketplace in ZCode's Plugins settings and install the update offered by the host.
+Then fully quit and relaunch ZCode and start a new session. The plugin's update notice does not install updates.
+Up to 3.0.0 the guides listed versioned marketplace URLs: a marketplace source registered on one
+serves that version — a published release is never dropped — and offers no update. Its stable source is the
+<code>latest/&lt;target&gt;/marketplace.json</code> URL of this page.</p>
 </body></html>'''.encode()

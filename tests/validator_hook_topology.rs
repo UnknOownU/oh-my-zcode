@@ -48,6 +48,49 @@ fn mutate_hooks(
     Ok(())
 }
 
+/// Rewrites one text file of the copied tree.
+fn rewrite(
+    root: &Path,
+    relative: &str,
+    edit: impl FnOnce(String) -> String,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let path = root.join(relative);
+    let text = fs::read_to_string(&path)?;
+    fs::write(path, edit(text))?;
+    Ok(())
+}
+
+#[test]
+fn rejects_an_agent_with_a_shell_that_lost_its_rule() -> Result<(), Box<dyn std::error::Error>> {
+    // Given one real agent of each class, stripped of its rule line.
+    for agent in ["builder", "finding-verifier"] {
+        let temp = fixture()?;
+        let relative = format!("agents/{agent}.md");
+        rewrite(temp.path(), &relative, |text| {
+            let mut kept = String::new();
+            for line in text
+                .lines()
+                .filter(|line| !line.starts_with("- **Security tools:**"))
+            {
+                kept.push_str(line);
+                kept.push('\n');
+            }
+            kept
+        })?;
+        // When the tree is validated.
+        let report = validate(temp.path(), false)?;
+        // Then the agent fails the tree with the message that carries the line to restore.
+        assert!(
+            report
+                .errors
+                .iter()
+                .any(|error| error.contains("carries this line exactly once")),
+            "{agent}: {report}"
+        );
+    }
+    Ok(())
+}
+
 #[test]
 fn rejects_each_missing_required_event() -> Result<(), Box<dyn std::error::Error>> {
     for event in [
@@ -56,6 +99,7 @@ fn rejects_each_missing_required_event() -> Result<(), Box<dyn std::error::Error
         "PostToolUse",
         "PostToolUseFailure",
         "Stop",
+        "UserPromptSubmit",
     ] {
         let temp = fixture()?;
         mutate_hooks(temp.path(), |document| {
@@ -77,10 +121,12 @@ fn rejects_each_misrouted_required_matcher() -> Result<(), Box<dyn std::error::E
         "/hooks/SessionStart/0",
         "/hooks/PreToolUse/0",
         "/hooks/PreToolUse/1",
+        "/hooks/PreToolUse/2",
         "/hooks/PostToolUse/0",
         "/hooks/PostToolUse/1",
         "/hooks/PostToolUseFailure/0",
         "/hooks/Stop/0",
+        "/hooks/UserPromptSubmit/0",
     ] {
         let temp = fixture()?;
         mutate_hooks(temp.path(), |document| {
@@ -105,10 +151,12 @@ fn rejects_missing_and_duplicate_native_handlers() -> Result<(), Box<dyn std::er
         "/hooks/SessionStart/0/hooks",
         "/hooks/PreToolUse/0/hooks",
         "/hooks/PreToolUse/1/hooks",
+        "/hooks/PreToolUse/2/hooks",
         "/hooks/PostToolUse/0/hooks",
         "/hooks/PostToolUse/1/hooks",
         "/hooks/PostToolUseFailure/0/hooks",
         "/hooks/Stop/0/hooks",
+        "/hooks/UserPromptSubmit/0/hooks",
     ] {
         for duplicate in [false, true] {
             let temp = fixture()?;
@@ -181,5 +229,42 @@ fn rejects_duplicate_group_binding() -> Result<(), Box<dyn std::error::Error>> {
         !validate(temp.path(), false)?.is_valid(),
         "duplicate Bash binding was accepted"
     );
+    Ok(())
+}
+
+#[test]
+fn rejects_security_hooks_without_fail_closed_on_error() -> Result<(), Box<dyn std::error::Error>> {
+    for pointer in [
+        "/hooks/PreToolUse/0/hooks/0",
+        "/hooks/PreToolUse/1/hooks/0",
+        "/hooks/PreToolUse/2/hooks/0",
+    ] {
+        for replacement in [None, Some("allow")] {
+            let temp = fixture()?;
+            mutate_hooks(temp.path(), |document| {
+                let hook = document
+                    .pointer_mut(pointer)
+                    .and_then(Value::as_object_mut)
+                    .expect("security hook");
+                match replacement {
+                    None => {
+                        hook.remove("onError");
+                    }
+                    Some(value) => {
+                        hook.insert("onError".to_owned(), Value::String(value.to_owned()));
+                    }
+                }
+            })?;
+            let report = validate(temp.path(), false)?;
+            assert!(
+                !report.is_valid(),
+                "{pointer}, onError={replacement:?} was accepted"
+            );
+            assert!(
+                report.errors.iter().any(|error| error.contains("onError")),
+                "{pointer}, onError={replacement:?} error must mention onError: {report}"
+            );
+        }
+    }
     Ok(())
 }

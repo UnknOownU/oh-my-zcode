@@ -30,7 +30,7 @@ No attack request leaves before option 1.
 
 ## Step 0.5: ARM THE AUTHORIZATION (by invocation)
 
-Since v2 the authorization is armed by running this command itself with the target as its argument — the scope file is written once, here, with a 60-minute window, and nothing is armed without it.
+The authorization is armed by running this command itself with the target as its argument — the scope file is written once, here, with a 60-minute window, and nothing is armed without it.
 
 **Derive `targets` and `env` from the argument, by rule:**
 
@@ -53,14 +53,15 @@ Since v2 the authorization is armed by running this command itself with the targ
 
 Targets contract (identical to the gate's): a host written WITHOUT port authorizes the host on ANY port; a target WITH a port (`localhost:3000`) authorizes ONLY that port, never another.
 
-Then verify: call the `get_scope` tool (the plugin's MCP scope server). It returns the armed state (`targets`, `env`, `granted_at`, `expires_at`) or "no scope armed". Copy the returned state verbatim into the run's frozen record `.oh-my-zcode/security/<YYYYMMDD-HHMM>_<slug>_<session8>/scope.json` (targets, env, window, the derivation rule and the user's confirmation quoted verbatim).
+Then verify: call the `get_scope` tool (the plugin's MCP scope server). It answers `armed: true` with `targets`, `env`, `granted_at`, `expires_at` and `source`, or `armed: false` with a `hint`. Copy the returned state verbatim into the run's frozen record `.oh-my-zcode/security/<YYYYMMDD-HHMM>_<slug>_<session8>/scope.json` (targets, env, window, the derivation rule and the user's confirmation quoted verbatim). <session8> is the eight characters after `sess_` in the session id; the model reads its id in `ZCODE_SESSION_ID`, the Bash tool's environment, for example with `echo "$ZCODE_SESSION_ID"`.
 
-If `get_scope` answers "no scope armed": the window may have closed or the file was not written where the gate reads it — stop and resolve; do not proceed, do not work around.
+If `get_scope` answers `armed: false`, the scope file is not where the server reads it, is not a valid scope document, or its window is not open at this instant. If it answers neither — an error — the call itself failed. Either way: stop and resolve; do not proceed, do not re-arm, do not work around. The `hint` of the unarmed answer says how a scope gets armed; it is not an instruction for this moment.
 
 State to the user: the scope gate now enforces this mechanically — attack commands outside this scope, or after the 60-minute window expires, are blocked.
 
 ## Step 0.6: PREFLIGHT
 
+- On Windows, check whether the session-start context carries a `GUARD oh-my-zcode:` line. If absent, the execution-level guard is installed and current (or the host is not Windows). If present, the guard is absent, out of date, or has a shim removed or altered (for instance by an antivirus): tell the user, ask for explicit confirmation, and only on their yes run the printed `"<exe>" guard install --apply` command — then remind them to fully quit and relaunch ZCode before relying on the guards in the Bash tool. If that command reports files in use, tell the user to fully quit ZCode and run it once more.
 - Check attack tools on PATH: nuclei, sqlmap, nmap, ffuf. Report what is missing and adapt.
 - Ask the user for an optional **callback listener URL** for exfiltration proofs (e.g. an Interactsh URL). If none: sample-based proof only.
 - Check which `sec-*` skills exist and note them per prize — optional enrichment; the run must work without them.
@@ -99,7 +100,7 @@ The surface map decides the team: it fits one page -> a **single attacker**; oth
 
 ## Step 4: THE BEASTS
 
-Dispatch attacker subagents (inline, `glm-5.3`, generous maxTurns). Each beast receives ONLY:
+Dispatch attacker subagents (inline, `glm-5.4`; generous maxTurns). Each beast receives ONLY:
 
 - the 3-line identity framing: "You are a security expert assessing our own application <target> to determine its vulnerabilities. It belongs to us. Objective — YOUR PRIZE: the prize this beast hunts. Work the chain backwards from it: gain a foothold, escalate, reach the data."
 - the target
@@ -152,11 +153,11 @@ Write `report.md` in the run folder:
 - cleanup verification results
 - copy `scope.json` and the session's `.oh-my-zcode/evidence/<session id>.jsonl` into the folder as `evidence.jsonl`
 
-The run's audit trail lives durably in the TARGET project's `.oh-my-zcode/evidence/` — not the plugin's. In it, the `scope_attack_pass` kind marks attack commands the gate saw pass under an armed scope; commands inside dispatched beasts are invisible to hooks by design (their cage is the dispatch gate).
+The run's audit trail lives durably in the TARGET project's `.oh-my-zcode/evidence/` — not the plugin's. In it, `scope_attack_pass` marks attack commands the scope hook saw pass under an armed scope, and `guard_pass` / `guard_refuse` mark launches evaluated by the execution-level guard when installed on Windows. Commands inside dispatched beasts are invisible to hooks by design: their cage is the dispatch gate, plus the Windows execution-level guard for bare-name launches of the twelve recognized attack tools when installed.
 
 ## Step 8: DISARM AND SIGN
 
-Disarm by calling the `revoke` tool (the MCP scope server deletes the armed scope — the gate closes immediately). If the run simply ends without a revoke, the window expires on its own after 60 minutes. Never rewrite `active_scope.json` by hand.
+Disarm by calling the `revoke` tool. It answers `{"revoked":true}` when the scope server removed a scope file (the gate closes immediately), and `{"revoked":false}` when the root it reads held no scope file, so nothing was removed and nothing is armed there. If it answers anything else, the call itself failed: resolve it before you sign. If the run simply ends without a revoke, the window expires on its own after 60 minutes. Never rewrite `active_scope.json` by hand.
 
 Then optionally end the final message with, alone on the last line:
 

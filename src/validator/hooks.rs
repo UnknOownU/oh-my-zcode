@@ -26,6 +26,7 @@ struct Hook {
     #[serde(default, rename = "async")]
     asynchronous: bool,
     timeout_ms: Option<u64>,
+    on_error: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -50,6 +51,7 @@ const SYNCHRONOUS: &[&str] = &[
     "PermissionRequest",
     "Stop",
 ];
+const FAIL_CLOSED: &[&str] = &["scope", "dispatch", "plan_gate"];
 
 struct Binding {
     event: &'static str,
@@ -74,6 +76,11 @@ const REQUIRED: &[Binding] = &[
         handlers: &["dispatch"],
     },
     Binding {
+        event: "PreToolUse",
+        matcher: Some("Write|Edit"),
+        handlers: &["plan_gate"],
+    },
+    Binding {
         event: "PostToolUse",
         matcher: Some("Bash"),
         handlers: &["evidence"],
@@ -93,6 +100,11 @@ const REQUIRED: &[Binding] = &[
         matcher: None,
         handlers: &["stop"],
     },
+    Binding {
+        event: "UserPromptSubmit",
+        matcher: None,
+        handlers: &["keyword"],
+    },
 ];
 
 pub(super) fn check(
@@ -105,6 +117,7 @@ pub(super) fn check(
         return;
     };
     check_topology(&document, selected, report);
+    check_fail_closed(&document, report);
     for (event, groups) in &document.hooks {
         report.check(
             EVENTS.contains(&event.as_str()),
@@ -129,7 +142,10 @@ fn check_topology(
     let count: usize = document.hooks.values().map(Vec::len).sum();
     report.check(
         count == REQUIRED.len(),
-        "hooks.json: exactly seven required groups must be registered",
+        format!(
+            "hooks.json: exactly {} required groups must be registered",
+            REQUIRED.len()
+        ),
     );
     for binding in REQUIRED {
         let matches = document
@@ -163,6 +179,39 @@ fn check_topology(
             ),
         );
     }
+}
+
+fn check_fail_closed(document: &Hooks, report: &mut ValidationReport) {
+    for binding in REQUIRED {
+        let Some(group) = single_group(document, binding) else {
+            continue;
+        };
+        let event = binding.event;
+        for (hook, handler) in group
+            .hooks
+            .iter()
+            .zip(binding.handlers)
+            .filter(|(_, handler)| FAIL_CLOSED.contains(handler))
+        {
+            report.check(
+                hook.on_error.as_deref() == Some("deny"),
+                format!(
+                    "hooks.json: {event} handler \"{handler}\" must set onError \"deny\" to fail closed"
+                ),
+            );
+        }
+    }
+}
+
+fn single_group<'a>(document: &'a Hooks, binding: &Binding) -> Option<&'a Group> {
+    let mut matches = document
+        .hooks
+        .get(binding.event)
+        .into_iter()
+        .flatten()
+        .filter(|group| group.matcher.as_deref() == binding.matcher);
+    let group = matches.next()?;
+    (matches.next().is_none() && group.hooks.len() == binding.handlers.len()).then_some(group)
 }
 
 fn check_hook(event: &str, hook: &Hook, report: &mut ValidationReport) {

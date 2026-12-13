@@ -23,11 +23,24 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff
-      - name: Download the complete published distribution set
+      - name: Download every published distribution set
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v3.0.0 --pattern 'oh-my-zcode-3.0.0-*.zip' --dir releases/v3.0.0
+          set -euo pipefail
+          tags="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+              --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' \
+              | grep --extended-regexp '^v[0-9]+\.[0-9]+\.[0-9]+$')"
+          for tag in $tags; do
+            version="${tag#v}"
+            assets="$(gh release view "$tag" --json assets --jq '.assets[].name')"
+            if printf '%s\n' "$assets" \
+                | grep --quiet --line-regexp --fixed-strings "oh-my-zcode-$version-universal.zip"; then
+              gh release download "$tag" --pattern "oh-my-zcode-$version-*.zip" --dir "releases/$tag"
+            else
+              echo "no versioned distribution set for $tag"
+            fi
+          done
           uv run --project scripts --locked python scripts/publish_pages.py assemble --releases releases --output site --base-url https://unknoownu.github.io/oh-my-zcode/
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa

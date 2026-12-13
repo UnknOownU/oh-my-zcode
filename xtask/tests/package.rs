@@ -50,6 +50,7 @@ fn packages_only_release_assets_when_local_state_exists() -> TestResult {
     let mut archive = zip::ZipArchive::new(fs::File::open(archive_path)?)?;
     let names: Vec<_> = archive.file_names().collect();
     assert!(names.contains(&"oh-my-zcode/bin/oh-my-zcode.exe"));
+    assert!(names.contains(&"oh-my-zcode/bin/oh-my-zcode-guard.exe"));
     assert!(names.contains(&"oh-my-zcode/README_CN.md"));
     assert!(names.contains(&"oh-my-zcode/README_FR.md"));
     assert!(names.contains(&"oh-my-zcode/docs/brand/banner.png"));
@@ -178,6 +179,17 @@ fn restores_missing_checksum_when_identical_package_is_resumed() -> TestResult {
     assert_eq!(fs::read(&checksum)?, original_checksum);
     assert_eq!(fs::read(&archive)?, original_archive);
     assert_eq!(fs::metadata(&archive)?.modified()?, original_modified);
+    Ok(())
+}
+
+#[test]
+fn rejects_missing_windows_guard_shim_before_emitting_archive() -> TestResult {
+    let fixture = Fixture::new()?;
+    fs::remove_file(fixture.binary.with_file_name("oh-my-zcode-guard.exe"))?;
+    let output = fixture.run(WINDOWS)?;
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("oh-my-zcode-guard.exe"));
+    assert!(!fixture.output(WINDOWS).exists());
     Ok(())
 }
 

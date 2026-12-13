@@ -3,7 +3,7 @@ use crate::scope::ValidatedScope;
 use regex::Regex;
 
 #[derive(Debug, thiserror::Error)]
-pub(super) enum TargetError {
+pub(crate) enum TargetError {
     #[error("host not in scope targets: {0}")]
     Outside(String),
     #[error("unsupported target syntax: {0}")]
@@ -16,6 +16,32 @@ pub(super) enum TargetError {
 enum TargetKind {
     Url,
     Host,
+}
+
+/// True when the scope gate has an explicit target grammar for `program` (an attack tool name).
+pub(crate) fn has_target_grammar(program: &str) -> bool {
+    program == "nmap" || target_flag(program).is_ok()
+}
+
+/// Confine one already-expanded guard launch using the scope gate's exact target grammar.
+pub(crate) fn confine_guard(
+    scope: &ValidatedScope,
+    program: &str,
+    arguments: &[String],
+    redirected: bool,
+) -> Result<(), TargetError> {
+    let invocation = Invocation {
+        program: program.to_owned(),
+        arguments: arguments
+            .iter()
+            .map(|text| super::shell_lexer::Word {
+                text: text.clone(),
+                dynamic: false,
+            })
+            .collect(),
+        redirected,
+    };
+    confine(scope, &[invocation])
 }
 
 pub(super) fn confine(scope: &ValidatedScope, commands: &[Invocation]) -> Result<(), TargetError> {

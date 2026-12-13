@@ -34,10 +34,13 @@ Picker values measured on this host (ListModels, 2026-09-21):
 - `account:zai-offpeak-idle-plan/GLM-5.3` — the off-peak provider is a SEPARATE providerId
 - `account:zai-offpeak-idle-plan/GLM-5.3-Flash`
 
-The 16 agents are pinned to `account:zai-individual-coding-plan/GLM-5.3` since 2.3.1 — the
-plan-level remap keeps the pin valid for every subscriber of that plan. `GLM-5.3-Flash` is
-confirmed plan-listed and picker-addressable (multimodality remains to be proven by a live
-image dispatch — the locker's open premise).
+Ten agents are pinned to `account:zai-individual-coding-plan/GLM-5.4`
+(owner decision, 2026-11-23) and seven to `account:zai-individual-coding-plan/GLM-5.3-Flash`
+(owner setting, 2026-09-22) — the plan-level remap keeps a pin valid for every subscriber of
+that plan. GLM-5.4 is offered on the Coding Plan and pre-configured with ZCode 4.0.0 (ZCode
+changelog, read 2026-11-23); no picker value for it was measured here, and nothing has been
+measured on it. `GLM-5.3-Flash` is confirmed plan-listed and picker-addressable (multimodality
+remains to be proven by a live image dispatch — the locker's open premise).
 
 ## Adjacent contracts read at the same time
 

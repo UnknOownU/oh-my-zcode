@@ -4,6 +4,7 @@ mod files;
 mod hooks;
 mod manifest;
 mod marketplace;
+mod rights;
 mod routing;
 mod runtime;
 
@@ -42,6 +43,12 @@ impl ValidationReport {
                 None
             }
         }
+    }
+
+    /// A whole file as text; a file that cannot be read is recorded as an error and reads as `None`.
+    fn text(&mut self, path: &Path) -> Option<String> {
+        let result = files::text(path, self);
+        self.record(result)
     }
 }
 

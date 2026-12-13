@@ -1,4 +1,5 @@
 //! Native evidence and authorization gates for `ZCode`.
+pub mod guard;
 pub mod hook;
 pub mod mcp;
 pub mod proof;
