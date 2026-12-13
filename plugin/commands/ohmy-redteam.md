@@ -61,7 +61,7 @@ State to the user: the scope gate now enforces this mechanically — attack comm
 
 ## Step 0.6: PREFLIGHT
 
-- On Windows, check whether the session-start context carries a `GUARD oh-my-zcode:` line. If absent, the execution-level guard is installed and current (or the host is not Windows). If present, the guard is absent or out of date: tell the user, ask for explicit confirmation, and only on their yes run the printed `"<exe>" guard install --apply` command — then remind them to fully quit and relaunch ZCode before relying on the guards in the Bash tool. If that command reports files in use, tell the user to fully quit ZCode and run it once more.
+- On Windows, check whether the session-start context carries a `GUARD oh-my-zcode:` line. If absent, the execution-level guard is installed and current (or the host is not Windows). If present, the guard is absent, out of date, or has a shim removed or altered (for instance by an antivirus): tell the user, ask for explicit confirmation, and only on their yes run the printed `"<exe>" guard install --apply` command — then remind them to fully quit and relaunch ZCode before relying on the guards in the Bash tool. If that command reports files in use, tell the user to fully quit ZCode and run it once more.
 - Check attack tools on PATH: nuclei, sqlmap, nmap, ffuf. Report what is missing and adapt.
 - Ask the user for an optional **callback listener URL** for exfiltration proofs (e.g. an Interactsh URL). If none: sample-based proof only.
 - Check which `sec-*` skills exist and note them per prize — optional enrichment; the run must work without them.

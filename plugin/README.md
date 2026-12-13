@@ -209,7 +209,7 @@ Design rationale, mechanism by mechanism: [docs/council.md](docs/council.md).
 /ohmy-redteam https://staging.ourapp.io — full chain, we own staging
 ```
 
-The cage is a guardrail, not an authorization oracle: hooks see main-session commands and dispatches, not subagent internals; on Windows, installing the optional execution-level guard (`oh-my-zcode guard install --apply`) extends bare-name coverage of the twelve recognized attack tools into subagents as well (see [scoped execution](docs/scoped-execution.md)). It raises the bar mechanically; it does not replace the operator's judgment.
+The cage is a guardrail, not an authorization oracle: hooks see main-session commands and dispatches, not subagent internals; on Windows, installing the optional execution-level guard (`oh-my-zcode guard install --apply`) extends bare-name coverage of the twelve recognized attack tools into subagents as well (see [scoped execution](docs/scoped-execution.md)); a shim removed or altered, for instance by an antivirus, is reported at session start. It raises the bar mechanically; it does not replace the operator's judgment.
 
 The text gate closes the families it names in [scoped execution](docs/scoped-execution.md), under "Known limits of the text gate"; those families stay open until the execution-level guard is installed, which then closes a launch by the tool's bare name, and not a launch inside a container or WSL, nor behind a `PATH` that puts the real directory ahead of the guard's or drops the guard's from it, nor by a path to the real file, nor, during an armed run, a launch against an armed target by any agent of the project.
 

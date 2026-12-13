@@ -2,7 +2,6 @@
 
 use super::{names, path_edit};
 use serde::{Deserialize, Serialize};
-#[cfg(windows)]
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use std::fs;
@@ -39,14 +38,38 @@ pub struct PathBackup {
 }
 
 /// Pure check behind the `SessionStart` notice (H7): returns `None` when the guard directory
-/// exists, its marker matches this plugin version and guarded name set, and `user_path` holds it.
+/// exists, its marker matches this plugin version and guarded name set, `user_path` holds it,
+/// and every guarded `<name>.exe` is present with the marker's shim digest.
 pub fn session_notice_for(
     guard_dir: &Path,
     exe: &Path,
     user_path_raw: Option<&str>,
 ) -> Option<String> {
-    let dir_ok = guard_dir.is_dir();
-    let marker_ok = read_state(&guard_dir.join(STATE_FILE)).is_some_and(|state| {
+    let exe_display = exe.display();
+    let Some(state) = current_state(guard_dir, user_path_raw) else {
+        return Some(format!(
+            "GUARD oh-my-zcode: Windows execution guard is absent or out of date — preview with `\"{exe_display}\" guard install` or install with `\"{exe_display}\" guard install --apply`, then fully quit and relaunch ZCode."
+        ));
+    };
+    let damaged = damaged_shims(guard_dir, &state);
+    if damaged.is_empty() {
+        return None;
+    }
+    let states: Vec<String> = damaged
+        .iter()
+        .map(|(name, fault)| format!("{name}.exe {fault}"))
+        .collect();
+    let tools: Vec<&str> = damaged.iter().map(|(name, _)| *name).collect();
+    Some(format!(
+        "GUARD oh-my-zcode: Windows execution guard shims missing or altered: {}. An antivirus may have removed or changed them. Bare-name launches of {} are not intercepted until the guard is reinstalled with `\"{exe_display}\" guard install --apply`, then fully quit and relaunch ZCode.",
+        states.join(", "),
+        tools.join(", ")
+    ))
+}
+
+/// The marker of an installed, current guard whose directory is on `user_path`, if any.
+fn current_state(guard_dir: &Path, user_path_raw: Option<&str>) -> Option<GuardState> {
+    let state = read_state(&guard_dir.join(STATE_FILE)).filter(|state| {
         state.schema == STATE_SCHEMA
             && state.version == env!("CARGO_PKG_VERSION")
             && state
@@ -54,16 +77,27 @@ pub fn session_notice_for(
                 .iter()
                 .map(String::as_str)
                 .eq(names::GUARDED_NAMES.iter().copied())
-    });
+    })?;
     let path_ok =
         user_path_raw.is_some_and(|raw| path_edit::contains_dir(raw, guard_dir).is_some());
-    if dir_ok && marker_ok && path_ok {
-        return None;
-    }
-    let exe_display = exe.display();
-    Some(format!(
-        "GUARD oh-my-zcode: Windows execution guard is absent or out of date — preview with `\"{exe_display}\" guard install` or install with `\"{exe_display}\" guard install --apply`, then fully quit and relaunch ZCode."
-    ))
+    (guard_dir.is_dir() && path_ok).then_some(state)
+}
+
+/// Guarded names whose `<name>.exe` is missing, unreadable, or differs from the marker's digest.
+fn damaged_shims<'a>(guard_dir: &Path, state: &'a GuardState) -> Vec<(&'a str, &'static str)> {
+    state
+        .names
+        .iter()
+        .filter_map(|name| {
+            let fault = match fs::read(guard_dir.join(format!("{name}.exe"))) {
+                Ok(bytes) if sha256_bytes(&bytes) == state.shim_sha256 => return None,
+                Ok(_) => "altered",
+                Err(error) if error.kind() == io::ErrorKind::NotFound => "missing",
+                Err(_) => "unreadable",
+            };
+            Some((name.as_str(), fault))
+        })
+        .collect()
 }
 
 /// Check guard freshness for `hook session_start`. Off Windows, always returns `None` (H7).
@@ -89,7 +123,6 @@ pub(super) fn read_state(path: &Path) -> Option<GuardState> {
     serde_json::from_str(&raw).ok()
 }
 
-#[cfg(windows)]
 pub(super) fn sha256_bytes(bytes: &[u8]) -> String {
     hex::encode(Sha256::digest(bytes))
 }

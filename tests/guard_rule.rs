@@ -3,11 +3,37 @@ use oh_my_zcode::guard::{
     format_armed_refusal, format_no_grammar_refusal, format_unarmed_refusal, guarded_names,
     prepend_dir, remove_dir, session_notice_for,
 };
+use sha2::{Digest, Sha256};
 use std::ffi::OsString;
 use std::fs;
 use std::path::Path;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
+
+/// Stand-in for the shim: plain bytes, never an executable, so no antivirus has anything to flag.
+const FAKE_SHIM: &[u8] = b"oh-my-zcode test payload: not an executable";
+
+fn current_marker(shim: &[u8]) -> GuardState {
+    GuardState {
+        schema: "oh-my-zcode/guard-state/v1".to_owned(),
+        version: env!("CARGO_PKG_VERSION").to_owned(),
+        plugin_id: "oh-my-zcode@unknoownu".to_owned(),
+        shim_sha256: hex::encode(Sha256::digest(shim)),
+        names: guarded_names().iter().map(|s| (*s).to_owned()).collect(),
+    }
+}
+
+/// Write a current marker and one fake `<name>.exe` per guarded name; returns the user `PATH`
+/// holding the guard directory.
+fn write_fake_guard(guard_dir: &Path) -> Result<String, Box<dyn std::error::Error>> {
+    fs::create_dir_all(guard_dir)?;
+    for name in guarded_names() {
+        fs::write(guard_dir.join(format!("{name}.exe")), FAKE_SHIM)?;
+    }
+    let marker = current_marker(FAKE_SHIM);
+    fs::write(guard_dir.join(STATE_FILE), serde_json::to_vec(&marker)?)?;
+    Ok(prepend_dir(Some(r"C:\Tools;"), guard_dir))
+}
 
 fn os(items: &[&str]) -> Vec<OsString> {
     items.iter().map(OsString::from).collect()
@@ -177,18 +203,12 @@ fn session_notice_checks_dir_marker_and_path_entry() -> TestResult {
     fs::create_dir_all(&guard_dir)?;
     assert!(session_notice_for(&guard_dir, &exe, Some(&with_guard)).is_some());
 
-    let mut marker = GuardState {
-        schema: "oh-my-zcode/guard-state/v1".to_owned(),
-        version: "0.0.1".to_owned(),
-        plugin_id: "oh-my-zcode@unknoownu".to_owned(),
-        shim_sha256: "00".repeat(32),
-        names: guarded_names().iter().map(|s| (*s).to_owned()).collect(),
-    };
+    let mut marker = current_marker(FAKE_SHIM);
+    marker.version = "0.0.1".to_owned();
     fs::write(guard_dir.join(STATE_FILE), serde_json::to_vec(&marker)?)?;
     assert!(session_notice_for(&guard_dir, &exe, Some(&with_guard)).is_some());
 
-    marker.version = env!("CARGO_PKG_VERSION").to_owned();
-    fs::write(guard_dir.join(STATE_FILE), serde_json::to_vec(&marker)?)?;
+    write_fake_guard(&guard_dir)?;
     assert!(session_notice_for(&guard_dir, &exe, Some(r"C:\Tools;")).is_some());
     assert_eq!(
         session_notice_for(&guard_dir, &exe, Some(&with_guard)),
@@ -199,6 +219,57 @@ fn session_notice_checks_dir_marker_and_path_entry() -> TestResult {
     assert!(changed);
     assert_eq!(contains_dir(&after_remove, &guard_dir), None);
     assert!(session_notice_for(&guard_dir, &exe, Some(&after_remove)).is_some());
+    Ok(())
+}
+
+#[test]
+fn session_notice_names_a_missing_shim() -> TestResult {
+    let tmp = tempfile::tempdir()?;
+    let guard_dir = tmp.path().join("guard");
+    let exe = tmp.path().join("oh-my-zcode.exe");
+    let with_guard = write_fake_guard(&guard_dir)?;
+    fs::remove_file(guard_dir.join("nuclei.exe"))?;
+
+    let notice = session_notice_for(&guard_dir, &exe, Some(&with_guard)).ok_or("no notice")?;
+    assert_eq!(
+        notice,
+        format!(
+            "GUARD oh-my-zcode: Windows execution guard shims missing or altered: nuclei.exe missing. An antivirus may have removed or changed them. Bare-name launches of nuclei are not intercepted until the guard is reinstalled with `\"{}\" guard install --apply`, then fully quit and relaunch ZCode.",
+            exe.display()
+        )
+    );
+    Ok(())
+}
+
+#[test]
+fn session_notice_names_an_altered_shim() -> TestResult {
+    let tmp = tempfile::tempdir()?;
+    let guard_dir = tmp.path().join("guard");
+    let exe = tmp.path().join("oh-my-zcode.exe");
+    let with_guard = write_fake_guard(&guard_dir)?;
+    fs::write(guard_dir.join("semgrep.exe"), b"changed payload")?;
+
+    let notice = session_notice_for(&guard_dir, &exe, Some(&with_guard)).ok_or("no notice")?;
+    assert!(
+        notice.contains(": semgrep.exe altered. An antivirus may"),
+        "{notice}"
+    );
+    assert!(
+        notice.contains("launches of semgrep are not intercepted"),
+        "{notice}"
+    );
+
+    fs::remove_file(guard_dir.join("nuclei.exe"))?;
+    let notice = session_notice_for(&guard_dir, &exe, Some(&with_guard)).ok_or("no notice")?;
+    assert!(
+        notice.contains(": nuclei.exe missing, semgrep.exe altered. "),
+        "{notice}"
+    );
+    assert!(
+        notice.contains("launches of nuclei, semgrep are not"),
+        "{notice}"
+    );
+    assert!(!notice.contains("sqlmap"), "{notice}");
     Ok(())
 }
 
