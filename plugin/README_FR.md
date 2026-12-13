@@ -211,7 +211,7 @@ La justification de chaque mécanisme se trouve dans [docs/council.md](docs/coun
 
 Le cadre est un garde-fou, pas un oracle d'autorisation : les hooks voient les commandes et dispatches de la session principale, pas l'intérieur des sous-agents ; sous Windows, installer la garde d'exécution facultative (`oh-my-zcode guard install --apply`) étend aussi aux sous-agents la couverture des lancements par nom nu des douze outils d'attaque reconnus (voir [exécution sous scope](docs/scoped-execution.md)). Il élève mécaniquement le niveau d'exigence, sans remplacer le jugement de l'opérateur.
 
-La gate textuelle ferme les familles qu'elle nomme dans [exécution avec périmètre](docs/scoped-execution.md), à la section « Known limits of the text gate » ; ces familles restent ouvertes tant que la garde au niveau de l'exécution n'est pas installée ; une fois installée, celle-ci ferme un lancement par le nom nu de l'outil, et non un lancement dans un conteneur ou dans WSL, ni derrière un `PATH` qui place le vrai répertoire avant celui de la garde ou en retire celui de la garde, ni par un chemin vers le vrai fichier.
+La gate textuelle ferme les familles qu'elle nomme dans [exécution avec périmètre](docs/scoped-execution.md), à la section « Known limits of the text gate » ; ces familles restent ouvertes tant que la garde au niveau de l'exécution n'est pas installée ; une fois installée, celle-ci ferme un lancement par le nom nu de l'outil, et non un lancement dans un conteneur ou dans WSL, ni derrière un `PATH` qui place le vrai répertoire avant celui de la garde ou en retire celui de la garde, ni par un chemin vers le vrai fichier, ni, pendant une exécution armée, un lancement contre une cible armée par n'importe quel agent du projet.
 
 ### Les cinq gates
 

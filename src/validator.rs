@@ -4,6 +4,7 @@ mod files;
 mod hooks;
 mod manifest;
 mod marketplace;
+mod rights;
 mod routing;
 mod runtime;
 

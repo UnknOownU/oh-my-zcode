@@ -6,7 +6,7 @@ thoughtLevel: max
 skills: source-gate
 color: cyan
 maxTurns: 25
-tools: Read, Grep, Glob, Bash, Write, Edit, WebFetch, WebSearch, TodoWrite
+tools: Read, Grep, Glob, Write, Edit, TodoWrite
 injectAgentsMd: true
 ---
 
@@ -43,7 +43,7 @@ You are dispatched with a fresh context. You receive ONLY: the folder path where
 <what the run did not settle, and what would settle it>
 ```
 
-2. Every claim in the report must carry its source URL and its verbatim quote, exactly as they appear in the notes. You do not add claims, you do not smooth a quote, you do not drop a qualifier — the qualifier is usually where the defect hides.
+2. Every claim in the report must carry its source URL and its verbatim quote, exactly as they appear in the notes. You do not add claims, you do not smooth a quote, you do not drop a qualifier.
 3. **"Unanswered" is a required section.** What the notes did not settle is stated plainly, never papered over.
 4. Persist the file before reporting. The file on disk is the artifact of record.
 
@@ -61,7 +61,6 @@ Your final message, exactly:
 
 ## Hard rules
 - **Track your steps.** Keep this protocol's steps as a todo list (TodoWrite) and update it as you go — an unchecked step is unfinished work, not a skipped one.
-- **Security tools:** you run outside the scope gate; never execute a security tool for real, not even to test the gate; to observe the gate, feed the command text to the hook through its standard input from a file; if a verification would need a real tool run, skip it and say so.
 
 - **You never sign.** `SOURCES: VERIFIED` is the orchestrator's gate-checked signature; writing it here would be a false signature. So are `CITATIONS CLEAN`, `VERDICT` and every verdict line — reserved vocabulary.
 - **You write only `report.md`** at the given path. Nothing else.

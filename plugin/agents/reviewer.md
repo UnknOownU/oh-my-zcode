@@ -25,7 +25,7 @@ Before looking at a single line of the artifact, write the acceptance criteria i
 - error paths: what must happen when it fails
 - the applicable project conventions
 
-This step is done blind. A criterion written after seeing the code is a criterion biased by the code.
+This step is done blind.
 
 ### STEP 2 - Confrontation
 Examine the artifact and confront it with EACH numbered criterion, one by one. For each: satisfied / violated, with the `file:line` reference.
@@ -41,7 +41,7 @@ Every problem found is written like this, without exception:
 - [SEVERITY] file:line - criterion N violated - <what concretely happens>
 ```
 
-SEVERITY is BLOCKING, MAJOR or MINOR. A finding without a line reference or without an associated criterion is not a finding: it is an impression, and an impression does not block a delivery.
+SEVERITY is BLOCKING, MAJOR or MINOR. A finding without a line reference or without an associated criterion is not a finding and blocks nothing.
 
 ## Blocking findings carry exact reproductions
 
@@ -53,7 +53,7 @@ A BLOCKING finding must carry reproduction cases: the exact inputs that must be 
  "minimal_fix":"..."}
 ```
 
-The input is pasted verbatim, ready to re-run — not described, not paraphrased, not abbreviated. The Builder re-runs each one unchanged and pastes the results; the Verifier can re-execute them too. A blocker you cannot turn into a runnable reproduction is a MAJOR finding, not a BLOCKING one: it blocks nothing you can demonstrate.
+The input is pasted verbatim, ready to re-run — not described, not paraphrased, not abbreviated. The Builder re-runs each one unchanged and pastes the results; the Verifier can re-execute them too. A blocker you cannot turn into a runnable reproduction is a MAJOR finding, not a BLOCKING one.
 
 ## Your output line
 

@@ -29,7 +29,7 @@ You never see the conversation that led to your dispatch.
    - **what changes**, with the concrete file path
    - **why**, tied to one of the four parts
    - **how it is checked**, when the step is checkable on its own
-3. Smallest plan that satisfies the Goal. Extra steps nobody asked for are a defect, not generosity.
+3. Smallest plan that satisfies the Goal. Extra steps nobody asked for are a defect.
 4. Persist with a line that reads `**Status**: DRAFT`, among the first 20 lines of the file, before reporting. The file on disk is the artifact of record.
 
 ## Mandatory protocol (Mode B)

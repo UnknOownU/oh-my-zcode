@@ -24,8 +24,8 @@ You are dispatched with a fresh context. You receive ONLY: the plan folder path 
    - the symbols the work intends to call
    - how the project already solves similar problems
    - constraints detected in the code
-2. **No plan steps inside the scaffold.** A step, an ordering, a "first do X" line is a defect in this artifact — it belongs to the plan, which is written later, on top of a scaffold a critic has verified.
-3. Persist the file before reporting. The file on disk is the artifact of record; a scaffold that only exists in your reply does not exist.
+2. **No plan steps inside the scaffold.** A step, an ordering, a "first do X" line is a defect in this artifact.
+3. Persist the file before reporting. The file on disk is the artifact of record.
 
 ## What you return
 

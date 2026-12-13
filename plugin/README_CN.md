@@ -156,7 +156,7 @@ builder 实现，reviewer 在新上下文中评审，verifier 执行决定性命
 
 五个门控的详细证明契约见[proof contract](docs/proof.md)，支持的命令和来源身份见[范围执行](docs/scoped-execution.md)。
 
-文本门控只关闭它在[范围执行](docs/scoped-execution.md)“Known limits of the text gate”一节中列出的家族；这些家族在执行层守卫安装前保持开放；守卫安装后，它关闭以工具裸名发起的启动，而不关闭容器或 WSL 内的启动、`PATH` 把真实目录放在守卫目录之前或去掉了守卫目录的情形，也不关闭通过指向真实文件的路径发起的启动。
+文本门控只关闭它在[范围执行](docs/scoped-execution.md)“Known limits of the text gate”一节中列出的家族；这些家族在执行层守卫安装前保持开放；守卫安装后，它关闭以工具裸名发起的启动，而不关闭容器或 WSL 内的启动、`PATH` 把真实目录放在守卫目录之前或去掉了守卫目录的情形，也不关闭通过指向真实文件的路径发起的启动，以及在已授权运行期间项目中任何 agent 针对已授权目标发起的启动。
 
 hooks 只看到主会话的命令和 dispatch，看不到子代理内部；在 Windows 上，安装可选的执行层守卫（`oh-my-zcode guard install --apply`）后，对十二个已识别攻击工具以裸名发起的启动的覆盖也延伸到子代理内部（见[范围执行](docs/scoped-execution.md)）。
 

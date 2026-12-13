@@ -2,7 +2,7 @@ use std::{collections::BTreeMap, path::Path};
 
 use serde::{Deserialize, de::IgnoredAny};
 
-use super::{ValidationReport, files, routing};
+use super::{ValidationReport, files, rights, routing};
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
@@ -13,8 +13,8 @@ pub(super) struct Agent {
     pub(super) thought_level: Option<String>,
     #[serde(rename = "color")]
     _color: Option<String>,
-    tools: Option<String>,
-    disallowed_tools: Option<String>,
+    pub(super) tools: Option<String>,
+    pub(super) disallowed_tools: Option<String>,
     skills: Option<String>,
     max_turns: Option<u32>,
     #[serde(rename = "injectAgentsMd")]
@@ -67,6 +67,7 @@ pub(super) fn check(root: &Path, report: &mut ValidationReport) {
             .file_name()
             .map_or_else(String::new, |name| name.to_string_lossy().into_owned());
         check_agent(&name, &agent, root, report);
+        rights::check(&agent, report);
         report.check(
             path.file_stem()
                 .is_some_and(|stem| stem == agent.name.as_str()),

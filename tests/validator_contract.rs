@@ -11,6 +11,15 @@ fn write(root: &Path, relative: &str, content: &str) -> std::io::Result<()> {
     fs::write(path, content)
 }
 
+/// The fixture's agent: a real row of the rights table, without a shell.
+const AGENT: &str = "agents/explorer.md";
+/// The rights of the real agents the tests write, as their frontmatter states them.
+const EXPLORER: &str = "tools: Read, Grep, Glob, TodoWrite\ndisallowedTools: Write, Edit\n";
+const BUILDER: &str =
+    "tools: Read, Grep, Glob, Bash, Write, Edit, WebFetch, WebSearch, TodoWrite\n";
+const FINDING_VERIFIER: &str =
+    "tools: Read, Grep, Glob, Bash, WebFetch, WebSearch, TodoWrite\ndisallowedTools: Write, Edit\n";
+
 fn fixture() -> Result<TempDir, Box<dyn std::error::Error>> {
     let temp = TempDir::new()?;
     write(
@@ -41,8 +50,8 @@ fn fixture() -> Result<TempDir, Box<dyn std::error::Error>> {
     )?;
     write(
         temp.path(),
-        "agents/ohmy-builder.md",
-        "---\nname: ohmy-builder\ndescription: |\n  Builds tested artifacts.\n  Keeps evidence.\nmodel: account:test/GLM-5.4\nthoughtLevel: max\ntools: Read, TodoWrite\nmaxTurns: 40\n---\nBody\n",
+        AGENT,
+        "---\nname: explorer\ndescription: |\n  Maps the code.\n  Writes nothing.\nmodel: account:test/GLM-5.4\nthoughtLevel: max\ntools: Read, Grep, Glob, TodoWrite\ndisallowedTools: Write, Edit\nmaxTurns: 40\n---\nBody\n",
     )?;
     write(
         temp.path(),
@@ -58,7 +67,7 @@ fn fixture() -> Result<TempDir, Box<dyn std::error::Error>> {
     write(
         temp.path(),
         "README.md",
-        "| | Agent | Role | Model / Effort |\n|---|---|---|---|\n| B | `ohmy-builder` | builds | `glm-5.4` / max |\n",
+        "| | Agent | Role | Model / Effort |\n|---|---|---|---|\n| B | `explorer` | maps | `glm-5.4` / max |\n",
     )?;
     Ok(temp)
 }
@@ -114,8 +123,8 @@ fn agent_validation_rejects_duplicate_yaml_keys() -> Result<(), Box<dyn std::err
     let temp = fixture()?;
     write(
         temp.path(),
-        "agents/ohmy-builder.md",
-        "---\nname: ohmy-builder\ndescription: Build\nmodel: account:test/GLM-5.4\nmodel: account:test/GLM-4.7\n---\n",
+        AGENT,
+        "---\nname: explorer\ndescription: Build\nmodel: account:test/GLM-5.4\nmodel: account:test/GLM-4.7\n---\n",
     )?;
     // When agent metadata is parsed.
     let report = validate(temp.path(), false)?;
@@ -136,8 +145,8 @@ fn agent_validation_rejects_bare_model_and_unknown_fields() -> Result<(), Box<dy
     let temp = fixture()?;
     write(
         temp.path(),
-        "agents/ohmy-builder.md",
-        "---\nname: ohmy-builder\ndescription: Build\nmodel: glm-5.4\nreasoningEffort: high\n---\n",
+        AGENT,
+        "---\nname: explorer\ndescription: Build\nmodel: glm-5.4\nreasoningEffort: high\n---\n",
     )?;
     // When metadata is validated.
     let report = validate(temp.path(), false)?;
@@ -344,10 +353,10 @@ fn rule_of(name: &str) -> Result<String, Box<dyn std::error::Error>> {
     Ok(format!("{line}\n"))
 }
 
-/// An agent file: the fixture's frontmatter with another `tools` line and another body.
-fn agent_file(tools: &str, body: &str) -> String {
+/// An agent file: the fixture's frontmatter under another name, tool lines and body.
+fn agent_file(name: &str, tools: &str, body: &str) -> String {
     format!(
-        "---\nname: ohmy-builder\ndescription: Build\nmodel: account:test/GLM-5.4\nthoughtLevel: max\n{tools}maxTurns: 40\n---\n{body}"
+        "---\nname: {name}\ndescription: Build\nmodel: account:test/GLM-5.4\nthoughtLevel: max\n{tools}maxTurns: 40\n---\n{body}"
     )
 }
 
@@ -356,11 +365,7 @@ fn an_agent_declares_an_explicit_tool_list() -> Result<(), Box<dyn std::error::E
     // Given the three frontmatters the host reads as "inherit the parent's tools".
     for tools in ["", "tools:\n", "tools: \"*\"\n"] {
         let temp = fixture()?;
-        write(
-            temp.path(),
-            "agents/ohmy-builder.md",
-            &agent_file(tools, "Body\n"),
-        )?;
+        write(temp.path(), AGENT, &agent_file("explorer", tools, "Body\n"))?;
         // When the agent is validated.
         let report = validate(temp.path(), false)?;
         // Then it fails, and one message says why.
@@ -382,19 +387,19 @@ fn an_agent_with_a_shell_carries_the_rule_of_its_class_exactly_once()
     let prohibition = rule_of("builder")?;
     let security_run = rule_of("finding-verifier")?;
     let twice = format!("{prohibition}{prohibition}");
-    let cases: [(&str, &str, bool); 5] = [
-        ("tools: Read, Bash\n", "Body\n", false),
-        ("tools: Read, TodoWrite\n", "Body\n", true),
-        ("tools: Read, Bash\n", &prohibition, true),
-        ("tools: Read, Bash\n", &twice, false),
-        ("tools: Read, Bash\n", &security_run, false),
+    let cases: [(&str, &str, &str, bool); 5] = [
+        ("builder", BUILDER, "Body\n", false),
+        ("explorer", EXPLORER, "Body\n", true),
+        ("builder", BUILDER, &prohibition, true),
+        ("builder", BUILDER, &twice, false),
+        ("builder", BUILDER, &security_run, false),
     ];
-    for (tools, body, valid) in cases {
+    for (name, tools, body, valid) in cases {
         let temp = fixture()?;
         write(
             temp.path(),
-            "agents/ohmy-builder.md",
-            &agent_file(tools, body),
+            &format!("agents/{name}.md"),
+            &agent_file(name, tools, body),
         )?;
         // When the agent is validated.
         let report = validate(temp.path(), false)?;
@@ -411,19 +416,17 @@ fn the_security_run_sentence_belongs_to_the_agent_the_table_names()
     // Given the rule lines of the two classes, read from the real agents.
     let prohibition = rule_of("builder")?;
     let security_run = rule_of("finding-verifier")?;
-    for (name, rule, valid) in [
-        ("finding-verifier", &security_run, true),
-        ("finding-verifier", &prohibition, false),
-        ("verifier", &prohibition, true),
-        ("verifier", &security_run, false),
+    for (name, tools, rule, valid) in [
+        ("finding-verifier", FINDING_VERIFIER, &security_run, true),
+        ("finding-verifier", FINDING_VERIFIER, &prohibition, false),
+        ("verifier", BUILDER, &prohibition, true),
+        ("verifier", BUILDER, &security_run, false),
     ] {
         let temp = fixture()?;
         write(
             temp.path(),
             &format!("agents/{name}.md"),
-            &format!(
-                "---\nname: {name}\ndescription: Re-executes\nmodel: account:test/GLM-5.4\nthoughtLevel: max\ntools: Read, Bash\n---\n{rule}"
-            ),
+            &agent_file(name, tools, rule),
         )?;
         // When the tree is validated.
         let report = validate(temp.path(), false)?;
@@ -516,5 +519,79 @@ fn a_document_that_uses_session8_carries_its_definition() -> Result<(), Box<dyn 
     )?;
     // Then the tree is valid again.
     assert!(validate(temp.path(), false)?.is_valid());
+    Ok(())
+}
+
+/// The fixture with one agent written under its name, validated as a source tree.
+fn validate_agent(
+    name: &str,
+    tools: &str,
+) -> Result<oh_my_zcode::validator::ValidationReport, Box<dyn std::error::Error>> {
+    let temp = fixture()?;
+    write(
+        temp.path(),
+        &format!("agents/{name}.md"),
+        &agent_file(name, tools, "Body\n"),
+    )?;
+    Ok(validate(temp.path(), false)?)
+}
+
+#[test]
+fn an_agent_holds_exactly_the_tools_of_its_row_in_the_rights_table()
+-> Result<(), Box<dyn std::error::Error>> {
+    // Given the fixture's explorer, whose row is Read, Grep, Glob, TodoWrite without Write, Edit.
+    let builder_denied = format!("{BUILDER}disallowedTools: Write\n");
+    let cases: [(&str, &str, &[&str]); 6] = [
+        // the row in another order: valid
+        (
+            "explorer",
+            "tools: TodoWrite, Glob, Grep, Read\ndisallowedTools: Edit, Write\n",
+            &[],
+        ),
+        // a shell the row does not grant
+        (
+            "explorer",
+            "tools: Read, Grep, Glob, Bash, TodoWrite\ndisallowedTools: Write, Edit\n",
+            &["explorer", "tools", "Bash"],
+        ),
+        // a tool of the row missing
+        (
+            "explorer",
+            "tools: Read, Grep, TodoWrite\ndisallowedTools: Write, Edit\n",
+            &["explorer", "tools", "Glob"],
+        ),
+        // the denial dropped
+        (
+            "explorer",
+            "tools: Read, Grep, Glob, TodoWrite\n",
+            &["explorer", "disallowedTools", "Write"],
+        ),
+        // a denial the row does not carry
+        (
+            "builder",
+            &builder_denied,
+            &["builder", "disallowedTools", "Write"],
+        ),
+        // an agent without a row
+        ("ohmy-builder", EXPLORER, &["ohmy-builder", "no row"]),
+    ];
+    for (name, tools, expected) in cases {
+        // When the tree holding the agent is validated.
+        let report = validate_agent(name, tools)?;
+        // Then a frontmatter that leaves its row, or an agent with no row, fails with a message that
+        // names the agent and the difference; the row in any order is valid.
+        if expected.is_empty() {
+            assert!(report.is_valid(), "{name}: {report}");
+        } else {
+            assert!(
+                report
+                    .errors
+                    .iter()
+                    .any(|error| error.contains("rights table")
+                        && expected.iter().all(|part| error.contains(part))),
+                "{name} {tools:?}: {report}"
+            );
+        }
+    }
     Ok(())
 }
