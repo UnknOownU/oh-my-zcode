@@ -1,4 +1,5 @@
 use super::{
+    shell_builtins,
     shell_lexer::{self, Word},
     shell_wrappers as wrappers,
 };
@@ -100,6 +101,7 @@ fn executable(
         "start-process",
         "saps",
         "start-job",
+        "trap",
     ]
     .contains(&command)
     {
@@ -110,16 +112,36 @@ fn executable(
     }
     match command {
         "if" | "then" | "else" | "elif" | "while" | "until" | "do" | "!" | "{" => {
-            head(words, depth)
+            inner_head(words, depth)
         }
-        "<" | ">" => head(words.get(1..).unwrap_or_default(), depth),
+        "<" | ">" => inner_head(words.get(1..).unwrap_or_default(), depth),
         "python" | "python3" => python_module(command, words),
-        _ => Ok(vec![Invocation {
-            program: command.to_owned(),
-            arguments: words.to_vec(),
-            redirected: false,
-        }]),
+        _ => match shell_builtins::check(command) {
+            Some(check) => check(words).map(|()| invocation(command, words)),
+            None => Ok(invocation(command, words)),
+        },
     }
+}
+
+/// A reserved word or a redirection operator at the head of a command: the command begins
+/// after it. `head` and `executable` hand the words back and forth for each such word, and
+/// nothing bounded that recursion: a long chain of them overflowed the stack. It is bounded
+/// here: 33 levels deep, the 34th refused. A level is a reserved word, or a redirection
+/// operator together with the word after it.
+fn inner_head(words: &[Word], depth: usize) -> Result<Vec<Invocation>, &'static str> {
+    if depth > 32 {
+        return Err("command nesting limit exceeded");
+    }
+    head(words, depth + 1)
+}
+
+/// The command with its arguments: an ordinary invocation.
+fn invocation(command: &str, words: &[Word]) -> Vec<Invocation> {
+    vec![Invocation {
+        program: command.to_owned(),
+        arguments: words.to_vec(),
+        redirected: false,
+    }]
 }
 
 fn interpreter(

@@ -1,7 +1,7 @@
 use super::{
     Block, HookError, audit,
     events::{CommandInput, Context},
-    output,
+    output, refusal,
     shell::{self, Invocation},
     targets,
 };
@@ -48,10 +48,7 @@ fn scope_block(event: &CommandEvent, reason: &str) -> Result<Option<String>, Hoo
             command: audit::truncate(&event.tool_input.command, 200),
         },
     );
-    output(&Block::new(format!(
-        "Scope gate: {reason}
-{POINTER}"
-    )))
+    output(&Block::new(refusal::text(reason)))
 }
 
 pub(super) fn scope(input: &[u8]) -> Result<Option<String>, HookError> {

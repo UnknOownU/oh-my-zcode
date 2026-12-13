@@ -1,8 +1,13 @@
 mod audit;
 mod events;
+mod refusal;
 mod security;
 mod shell;
+mod shell_builtins;
+mod shell_expansion;
 mod shell_lexer;
+mod shell_parameter;
+mod shell_substitution;
 mod shell_wrappers;
 mod source_identity;
 mod sources;
@@ -10,6 +15,7 @@ mod stop;
 mod targets;
 mod update;
 
+pub use refusal::CONDUCT;
 use serde::Serialize;
 pub use source_identity::IdentityError;
 

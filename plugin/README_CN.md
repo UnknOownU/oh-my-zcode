@@ -154,6 +154,8 @@ builder 实现，reviewer 在新上下文中评审，verifier 执行决定性命
 
 四个门控的详细证明契约见[proof contract](docs/proof.md)，支持的命令和来源身份见[范围执行](docs/scoped-execution.md)。
 
+文本门控只关闭它在[范围执行](docs/scoped-execution.md)“Known limits of the text gate”一节中列出的家族；这些家族在执行层守卫安装前保持开放；守卫安装后，它关闭以工具裸名发起的启动，而不关闭容器或 WSL 内的启动、`PATH` 把真实目录放在守卫目录之前或去掉了守卫目录的情形，也不关闭通过指向真实文件的路径发起的启动。
+
 ### 四个门控
 
 | 门控 | 事件 | 会拒绝 |
