@@ -26,6 +26,12 @@ pub(crate) enum Error {
         #[source]
         source: artifact::Error,
     },
+    #[error("invalid Windows guard shim {path}: {source}")]
+    GuardShim {
+        path: PathBuf,
+        #[source]
+        source: artifact::Error,
+    },
     #[error("unsafe package path: {0}")]
     UnsafePath(PathBuf),
     #[error("unsupported release asset: {0}")]
@@ -73,7 +79,21 @@ fn build_archive(options: &Options) -> Result<(manifests::Plugin, Vec<u8>)> {
         artifact::read(&options.binary, options.target)?,
         true,
     )?);
+    if let Some(guard_name) = options.target.guard_executable() {
+        let source = options.binary.with_file_name(guard_name);
+        entries.push(guard_entry(&source, Path::new("bin"), options.target)?);
+    }
     Ok((plugin, archive::encode(entries)?))
+}
+
+/// Read and validate the Windows guard shim and place it under `directory`.
+pub(crate) fn guard_entry(source: &Path, directory: &Path, target: Target) -> Result<Entry> {
+    let name = source.file_name().unwrap_or_default();
+    let bytes = artifact::read(source, target).map_err(|error| Error::GuardShim {
+        path: source.to_owned(),
+        source: error,
+    })?;
+    Entry::new(&directory.join(name), bytes, true)
 }
 
 pub(crate) struct Publication<'a> {

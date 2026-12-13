@@ -207,7 +207,7 @@ La justification de chaque mécanisme se trouve dans [docs/council.md](docs/coun
 /ohmy-redteam https://staging.ourapp.io — chaîne complète, nous possédons le staging
 ```
 
-Le cadre est un garde-fou, pas un oracle d'autorisation : les hooks voient les commandes et dispatches de la session principale, pas l'intérieur des sous-agents. Il élève mécaniquement le niveau d'exigence, sans remplacer le jugement de l'opérateur.
+Le cadre est un garde-fou, pas un oracle d'autorisation : les hooks voient les commandes et dispatches de la session principale, pas l'intérieur des sous-agents ; sous Windows, installer la garde d'exécution facultative (`oh-my-zcode guard install --apply`) étend aussi aux sous-agents la couverture des lancements par nom nu des douze outils d'attaque reconnus (voir [exécution sous scope](docs/scoped-execution.md)). Il élève mécaniquement le niveau d'exigence, sans remplacer le jugement de l'opérateur.
 
 La gate textuelle ferme les familles qu'elle nomme dans [exécution avec périmètre](docs/scoped-execution.md), à la section « Known limits of the text gate » ; ces familles restent ouvertes tant que la garde au niveau de l'exécution n'est pas installée ; une fois installée, celle-ci ferme un lancement par le nom nu de l'outil, et non un lancement dans un conteneur ou dans WSL, ni derrière un `PATH` qui place le vrai répertoire avant celui de la garde ou en retire celui de la garde, ni par un chemin vers le vrai fichier.
 
@@ -231,7 +231,7 @@ L'environnement requis est un hôte ZCode et **Node.js 22+ dans `PATH`**. Le fro
 Les intégrations suivantes sont facultatives et ne s'exécutent que si leur serveur MCP ou leur commande est utilisé :
 
 - `grep` se connecte à `https://mcp.grep.app` pour rechercher du code public.
-- `semgrep` nécessite l'exécutable `semgrep` dans `PATH` et lance `semgrep mcp`.
+- `semgrep` nécessite l'exécutable `semgrep` dans `PATH` et lance `semgrep mcp`. Quand la garde d'exécution Windows est installée, `semgrep mcp` en est exempté ; tout autre lancement de `semgrep` reste gardé.
 - `osv-scanner` nécessite l'exécutable `osv-scanner` dans `PATH` et lance `osv-scanner experimental-mcp`.
 - `codegraph` nécessite Node et npm. Depuis le dossier du plugin installé, activez-le avec `npm --prefix vendor/codegraph ci --omit=dev --no-audit --no-fund` ; npm peut alors télécharger le package verrouillé et sa dépendance de plateforme. Le lockfile indique que `@colbymchenry/codegraph` 1.5.0 est sous licence MIT. Son dépôt source n'est pas attesté dans ce checkout ; consultez la [fiche du registre npm](https://registry.npmjs.org/@colbymchenry%2Fcodegraph) plutôt que de supposer une URL de dépôt.
 
@@ -264,7 +264,7 @@ Le plugin déclare **cinq** serveurs MCP dans [`.zcode-plugin/plugin.json`](.zco
 | Serveur | Transport | Rôle |
 |---|---|---|
 | `scope` | stdio (`node ${ZCODE_PLUGIN_ROOT}/bin/launch.mjs scope-mcp`) | périmètre d'autorisation : `get_scope` (lecture seule, indique si le scope est armé/expiré avec une indication de réarmement) et `revoke` (désarme immédiatement) |
-| `semgrep` | stdio (`semgrep mcp`) | analyse statique — nécessite le binaire `semgrep` : `pip install semgrep` |
+| `semgrep` | stdio (`semgrep mcp`) | analyse statique — nécessite le binaire `semgrep` : `pip install semgrep` ; exempté de la garde d'exécution Windows quand elle est installée |
 | `osv-scanner` | stdio (`osv-scanner experimental-mcp`) | analyse des CVE de dépendances — nécessite le binaire `osv-scanner` : `scoop install osv-scanner` |
 | `grep` | http (`https://mcp.grep.app`) | recherche de code dans les dépôts publics, sans binaire |
 | `codegraph` | stdio (package Node externe) | indexation locale du code ; installez ses dépendances verrouillées comme indiqué dans le [guide de distribution](docs/distribution.md#optional-external-servers) |
@@ -340,7 +340,7 @@ Le plugin installé contient les surfaces publiques suivantes :
 | `commands/` | six commandes slash |
 | `skills/` | six skills de pipeline et de revue |
 | `hooks/hooks.json` | matchers de hooks de l'hôte et appels au lanceur |
-| `bin/` | lanceur Node et cinq binaires de plateforme fournis dans l'archive 4.0.0 |
+| `bin/` | lanceur Node, cinq binaires de plateforme et le shim de garde d'exécution Windows (`oh-my-zcode-guard.exe`) fournis dans l'archive 4.0.0 |
 | `docs/brand/` | bannière et icône Oh My Zcode |
 | `vendor/codegraph/` | manifeste et lockfile du package npm facultatif |
 
@@ -381,7 +381,7 @@ Le versionnage suit [docs/versioning.md](docs/versioning.md) — la branche 1.x 
 
 ## Désinstallation
 
-Dans **Settings → Plugins → oh-my-zcode → uninstall**. Les données d'exécution restent dans `.oh-my-zcode/`.
+Dans **Settings → Plugins → oh-my-zcode → uninstall**. Les données d'exécution restent dans `.oh-my-zcode/`. Sous Windows, si vous avez installé la garde d'exécution, lancez `oh-my-zcode guard uninstall --apply` avant de désinstaller le plugin (ou, après une désinstallation par l'hôte, retirez à la main le dossier de garde de votre `PATH` utilisateur).
 
 ## Licence
 

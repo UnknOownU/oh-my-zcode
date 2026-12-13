@@ -111,6 +111,7 @@ fn check_servers(
         selected.is_some(),
         "mcpServers.scope: exact native or universal scope-mcp command required",
     );
+    check_own_server(servers, report);
     for (name, server) in servers {
         match server {
             Server::Http { url } => {
@@ -137,6 +138,30 @@ fn check_servers(
     }
     runtime::check_package(root, selected, packaged, report);
     selected
+}
+
+/// The guard waives its checks for exactly this server launch, so the manifest must match it.
+fn check_own_server(servers: &BTreeMap<String, Server>, report: &mut ValidationReport) {
+    let exception = crate::guard::OWN_SERVER_EXCEPTION;
+    let matches = match servers.get(exception.key) {
+        Some(Server::Stdio { command, args }) => {
+            command == exception.command
+                && args
+                    .iter()
+                    .map(String::as_str)
+                    .eq(exception.args.iter().copied())
+        }
+        Some(Server::Http { .. }) | None => false,
+    };
+    report.check(
+        matches,
+        format!(
+            "mcpServers.{}: must match the guard's own-server exception `{} {}` byte for byte",
+            exception.key,
+            exception.command,
+            exception.args.join(" ")
+        ),
+    );
 }
 
 pub(super) fn on_path(command: &str) -> bool {

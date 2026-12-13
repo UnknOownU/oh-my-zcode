@@ -5,7 +5,7 @@ use std::{
     fs,
     io::{Cursor, Write},
     path::{Path, PathBuf},
-    process::{Command, Stdio},
+    process::{Command, Output, Stdio},
     time::Duration,
 };
 use wait_timeout::ChildExt;
@@ -31,16 +31,20 @@ pub(crate) fn run(path: &Path, target: Target, universal: bool) -> Result<()> {
     let digest = hex::encode(Sha256::digest(&bytes));
     let temporary = tempfile::tempdir()?;
     let mut archive = zip::ZipArchive::new(Cursor::new(bytes))?;
-    inspect_entries(&mut archive)?;
-    if universal {
-        inspect_universal_entries(&archive)?;
-    }
+    inspect_archive(&mut archive, target, universal)?;
     let extraction = temporary.path().join("archive with spaces");
     fs::create_dir(&extraction)?;
     archive.extract(&extraction)?;
     let plugin = extraction.join("oh-my-zcode");
     let runtime = Runtime::for_package(&plugin, target, universal);
     exercise_runtime(&runtime, &plugin)?;
+    let shim = (target == Target::WindowsX64)
+        .then(|| guard_entry_name(target, universal))
+        .flatten()
+        .map(|name| extraction.join(name));
+    let work = temporary.path().join("guard work");
+    fs::create_dir(&work)?;
+    exercise_guard(&runtime, shim.as_deref(), &work)?;
     println!("PASS sha256={digest} archive={}", path.display());
     Ok(())
 }
@@ -99,6 +103,87 @@ fn exercise_runtime(runtime: &Runtime, plugin: &Path) -> Result<()> {
     Ok(())
 }
 
+fn exercise_guard(runtime: &Runtime, shim: Option<&Path>, work: &Path) -> Result<()> {
+    exercise_guard_list(runtime)?;
+    exercise_guard_refusal(runtime, work)?;
+    if let Some(shim) = shim {
+        exercise_windows_shim(shim, work)?;
+    }
+    Ok(())
+}
+
+fn exercise_guard_list(runtime: &Runtime) -> Result<()> {
+    let listed = execute(runtime, &["guard", "list"], b"")?;
+    let text = String::from_utf8_lossy(&listed);
+    let names: Vec<&str> = text.lines().collect();
+    if names.len() != 12 || !names.contains(&"nuclei") || !names.contains(&"zap.sh") {
+        return Err(Error::Contract(
+            "guard list did not print the twelve guarded names",
+        ));
+    }
+    Ok(())
+}
+
+fn exercise_guard_refusal(runtime: &Runtime, work: &Path) -> Result<()> {
+    let mut command = runtime.command();
+    command
+        .args(["guard", "nuclei", "--", "-version"])
+        .current_dir(work)
+        .env_remove("ZCODE_SESSION_ID");
+    let output = run_child(command, b"")?;
+    let refused =
+        String::from_utf8_lossy(&output.stderr).starts_with("nuclei is guarded by oh-my-zcode:");
+    if output.status.code() != Some(3) || !refused {
+        return Err(Error::Contract(
+            "guard did not refuse an unarmed launch with exit 3",
+        ));
+    }
+    Ok(())
+}
+
+fn exercise_windows_shim(shim: &Path, work: &Path) -> Result<()> {
+    let mut command = Command::new(shim);
+    command.arg("--version").current_dir(work);
+    let output = run_child(command, b"")?;
+    let refused = String::from_utf8_lossy(&output.stderr)
+        .starts_with("oh-my-zcode guard: cannot read the host's record of installed plugins");
+    if output.status.code() != Some(5) || !refused {
+        return Err(Error::Contract(
+            "extracted guard shim did not refuse outside an installed layout with exit 5",
+        ));
+    }
+    Ok(())
+}
+
+fn guard_entry_name(target: Target, universal: bool) -> Option<String> {
+    if universal {
+        let windows = Target::WindowsX64;
+        return windows
+            .guard_executable()
+            .map(|guard| format!("oh-my-zcode/bin/{}/{guard}", windows.triple()));
+    }
+    target
+        .guard_executable()
+        .map(|guard| format!("oh-my-zcode/bin/{guard}"))
+}
+
+fn inspect_archive(
+    archive: &mut zip::ZipArchive<Cursor<Vec<u8>>>,
+    target: Target,
+    universal: bool,
+) -> Result<()> {
+    inspect_entries(archive)?;
+    if universal {
+        inspect_universal_entries(archive)?;
+    }
+    if let Some(name) = guard_entry_name(target, universal)
+        && !archive.file_names().any(|entry| entry == name)
+    {
+        return Err(Error::Contract("archive is missing the Windows guard shim"));
+    }
+    Ok(())
+}
+
 fn inspect_universal_entries(archive: &zip::ZipArchive<Cursor<Vec<u8>>>) -> Result<()> {
     let names: BTreeSet<_> = archive.file_names().collect();
     if !names.contains("oh-my-zcode/bin/launch.mjs") {
@@ -133,9 +218,20 @@ fn inspect_entries(archive: &mut zip::ZipArchive<Cursor<Vec<u8>>>) -> Result<()>
 }
 
 fn execute(runtime: &Runtime, arguments: &[&str], stdin: &[u8]) -> Result<Vec<u8>> {
-    let mut child = runtime
-        .command()
-        .args(arguments)
+    let mut command = runtime.command();
+    command.args(arguments);
+    let output = run_child(command, stdin)?;
+    if !output.status.success() {
+        return Err(Error::Process {
+            command: arguments.join(" "),
+            stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
+        });
+    }
+    Ok(output.stdout)
+}
+
+fn run_child(mut command: Command, stdin: &[u8]) -> Result<Output> {
+    let mut child = command
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -150,12 +246,5 @@ fn execute(runtime: &Runtime, arguments: &[&str], stdin: &[u8]) -> Result<Vec<u8
         child.wait()?;
         return Err(Error::Contract("packaged process exceeded 20 seconds"));
     }
-    let output = child.wait_with_output()?;
-    if !output.status.success() {
-        return Err(Error::Process {
-            command: arguments.join(" "),
-            stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
-        });
-    }
-    Ok(output.stdout)
+    Ok(child.wait_with_output()?)
 }

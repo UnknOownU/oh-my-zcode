@@ -1,6 +1,6 @@
 # Rust development
 
-Version **4.0.0** uses a Rust executable for hooks, the scope MCP server, and validation. A native package contains one target's executable; the universal package contains all five plus a dependency-free Node launcher. Markdown and JSON remain the plugin's declarative assets. The checkout is for development and does not contain prebuilt binaries.
+Version **4.0.0** uses a Rust executable for hooks, the scope MCP server, validation, and the execution-level `guard` subcommand (`install`, `uninstall`, `status`, `list`, and `<name> -- <args...>`). A native package contains one target's executable; the universal package contains all five plus a dependency-free Node launcher. Windows native and universal packages also ship the `oh-my-zcode-guard.exe` shim beside `oh-my-zcode.exe`: `xtask package` takes it from beside `--binary`, and `xtask universal` from `binaries/x86_64-pc-windows-msvc/`. Markdown and JSON remain the plugin's declarative assets. The checkout is for development and does not contain prebuilt binaries.
 
 Install the Rust toolchain pinned in `rust-toolchain.toml`. Node 22+ runs the development contract suites and the universal launcher. The platform-native packages invoke Rust directly and do not need Node for the first-party runtime.
 
@@ -52,7 +52,7 @@ Only plugin assets, the selected native binary or five universal binaries, and C
 
 ## Verification and CI
 
-The CI matrix builds and tests on each supported architecture, extracts each native ZIP, and drives its executable through the hook, MCP, and validator interfaces. Universal assembly combines those binaries into one archive; the same universal archive is then exercised on all five native runners through its launcher. Publication must wait for quality checks and both smoke matrices.
+The CI matrix builds and tests on each supported architecture, extracts each native ZIP, and drives its executable through the hook, MCP, and validator interfaces. Each smoke also runs `guard list` and an unarmed guard refusal, and for Windows x64 executes the extracted `oh-my-zcode-guard.exe` shim. `test_guard.mjs` runs beside the other Node contract suites. Universal assembly combines those binaries into one archive; the same universal archive is then exercised on all five native runners through its launcher. Publication must wait for quality checks and both smoke matrices.
 
 Pages publishes JSON endpoints and exact archive bytes from every published release's complete, verified asset set — the deploy never drops a published release. It does not rebuild binaries or restore the obsolete publication layout. The root `marketplace.json` selects the universal package; `latest/<target>/marketplace.json` selects an active native package. Each catalog carries the checksum of its exact ZIP. The site has a horizon: a published site may be 1 GB (docs.github.com, "GitHub Pages limits", read 2026-11-23), one distribution set of the current size is 28,128,869 bytes (the six ZIP assets of the release published on 2026-09-22, measured 2026-11-23), so about 35 releases of that size fit, and the release procedure refuses to publish past the limit rather than skip a release. The **3.0.0** correction (2026-09-22) required reinstalling existing copies because its version number was unchanged, and from **4.0.0** an update is offered.
 

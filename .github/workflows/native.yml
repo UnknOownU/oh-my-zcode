@@ -92,7 +92,7 @@ jobs:
         run: |
           node test_gate.mjs
           node test_universal_launcher.mjs
-          node --test test_proof_gate.mjs test_proof_gate_events.mjs test_proof_gate_policy.mjs test_proof_gate_adversarial.mjs test_native_protocol.mjs test_workspace_boundary.mjs test_hook_security.mjs
+          node --test test_proof_gate.mjs test_proof_gate_events.mjs test_proof_gate_policy.mjs test_proof_gate_adversarial.mjs test_native_protocol.mjs test_workspace_boundary.mjs test_hook_security.mjs test_guard.mjs
       - name: Build immutable platform package
         run: cargo run --locked -p xtask -- package --target "${{ matrix.target }}" --binary "$OHMY_ZCODE_BIN" --output dist --base-url "$DISTRIBUTION_BASE_URL"
       - name: Exercise exact extracted archive
@@ -107,6 +107,12 @@ jobs:
           name: runtime-${{ matrix.target }}
           path: ${{ env.OHMY_ZCODE_BIN }}
           if-no-files-found: error
+      - if: matrix.target == 'x86_64-pc-windows-msvc'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: oh-my-zcode-guard
+          path: ${{ github.workspace }}/target/${{ matrix.target }}/release/oh-my-zcode-guard.exe
+          if-no-files-found: error
 
   universal:
     needs: package
@@ -120,8 +126,13 @@ jobs:
         with:
           pattern: runtime-*
           path: binaries
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: oh-my-zcode-guard
+          path: guard-shim
       - run: |
           for path in binaries/runtime-*; do mv "$path" "binaries/${path##*/runtime-}"; done
+          mv guard-shim/oh-my-zcode-guard.exe binaries/x86_64-pc-windows-msvc/oh-my-zcode-guard.exe
           cargo run --locked -p xtask -- universal --binaries binaries --output dist --base-url https://unknoownu.github.io/oh-my-zcode/4.0.0/
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:

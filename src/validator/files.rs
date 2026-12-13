@@ -73,13 +73,6 @@ pub(super) fn entries(path: &Path) -> Result<Vec<PathBuf>, ValidationError> {
     Ok(paths)
 }
 
-pub(super) fn native_command(command: &str) -> bool {
-    matches!(
-        command,
-        "${ZCODE_PLUGIN_ROOT}/bin/oh-my-zcode" | "${ZCODE_PLUGIN_ROOT}/bin/oh-my-zcode.exe"
-    )
-}
-
 pub(super) fn reference(root: &Path, target: &str, report: &mut ValidationReport, packaged: bool) {
     let Some(relative) = target.strip_prefix("${ZCODE_PLUGIN_ROOT}/") else {
         if target.contains("PLUGIN_ROOT") {
@@ -133,7 +126,7 @@ pub(super) fn required_file(root: &Path, relative: &str, report: &mut Validation
     } else {
         report
             .errors
-            .push(format!("universal runtime payload missing: {relative}"));
+            .push(format!("packaged runtime payload missing: {relative}"));
     }
 }
 

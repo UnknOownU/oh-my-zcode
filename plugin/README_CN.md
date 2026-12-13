@@ -156,6 +156,8 @@ builder 实现，reviewer 在新上下文中评审，verifier 执行决定性命
 
 文本门控只关闭它在[范围执行](docs/scoped-execution.md)“Known limits of the text gate”一节中列出的家族；这些家族在执行层守卫安装前保持开放；守卫安装后，它关闭以工具裸名发起的启动，而不关闭容器或 WSL 内的启动、`PATH` 把真实目录放在守卫目录之前或去掉了守卫目录的情形，也不关闭通过指向真实文件的路径发起的启动。
 
+hooks 只看到主会话的命令和 dispatch，看不到子代理内部；在 Windows 上，安装可选的执行层守卫（`oh-my-zcode guard install --apply`）后，对十二个已识别攻击工具以裸名发起的启动的覆盖也延伸到子代理内部（见[范围执行](docs/scoped-execution.md)）。
+
 ### 四个门控
 
 | 门控 | 事件 | 会拒绝 |
@@ -174,7 +176,7 @@ builder 实现，reviewer 在新上下文中评审，verifier 执行决定性命
 下面的集成只有在使用对应 MCP server 或命令时才会运行：
 
 - `grep` 连接 `https://mcp.grep.app`，搜索公开代码。
-- `semgrep` 要求 `semgrep` 可执行文件在 `PATH` 中，并启动 `semgrep mcp`。
+- `semgrep` 要求 `semgrep` 可执行文件在 `PATH` 中，并启动 `semgrep mcp`。安装 Windows 执行层守卫后，`semgrep mcp` 不受其拦截；其他所有 `semgrep` 启动仍受守卫。
 - `osv-scanner` 要求 `osv-scanner` 可执行文件在 `PATH` 中，并启动 `osv-scanner experimental-mcp`。
 - `codegraph` 要求 Node 和 npm。可以在已安装的插件目录中选择执行 `npm --prefix vendor/codegraph ci --omit=dev --no-audit --no-fund`；这会从 npm 下载锁定的包及其平台依赖。锁文件记录 `@colbymchenry/codegraph` 1.5.0 的许可证为 MIT。本归档没有可核验的源代码仓库，因此不猜测 GitHub 地址，使用 [npm registry 记录](https://registry.npmjs.org/@colbymchenry%2Fcodegraph)作为包来源链接。
 
@@ -207,7 +209,7 @@ builder 实现，reviewer 在新上下文中评审，verifier 执行决定性命
 | Server | 传输 | 用途 |
 |---|---|---|
 | `scope` | stdio（`node ${ZCODE_PLUGIN_ROOT}/bin/launch.mjs scope-mcp`） | 授权范围：`get_scope` 只读查询，`revoke` 立即撤销 |
-| `semgrep` | stdio（`semgrep mcp`） | 静态分析，需要 `semgrep` 二进制 |
+| `semgrep` | stdio（`semgrep mcp`） | 静态分析，需要 `semgrep` 二进制；安装 Windows 执行层守卫后不受其拦截 |
 | `osv-scanner` | stdio（`osv-scanner experimental-mcp`） | 依赖 CVE 扫描，需要 `osv-scanner` 二进制 |
 | `grep` | HTTP（`https://mcp.grep.app`） | 公开仓库代码搜索 |
 | `codegraph` | stdio（外部 Node 包） | 本地代码索引，依赖安装见[分发指南](docs/distribution.md) |
@@ -248,7 +250,7 @@ thoughtLevel: max
 | `commands/` | 6 个斜杠命令定义 |
 | `skills/` | 6 个流水线与评审 skill 定义 |
 | `hooks/hooks.json` | 主机 hook 匹配器和启动器调用 |
-| `bin/` | Node 启动器及 4.0.0 归档中的 5 个平台二进制 |
+| `bin/` | Node 启动器及 4.0.0 归档中的 5 个平台二进制和 Windows 执行层守卫 shim（`oh-my-zcode-guard.exe`） |
 | `vendor/codegraph/` | 可选 npm 包的 manifest 和锁文件 |
 
 命令和 hooks 会在项目中写入 `.oh-my-zcode/` 状态。根据命令不同，可能生成 `evidence/`、`plans/`、`research/`、`council/` 和 `security/` 记录；安全命令还可能生成 scope 和 loot 文件。更新提示会在上述每用户 ZCode 插件数据目录中写入限流和禁用状态。
@@ -286,7 +288,7 @@ node test_gate.mjs
 
 ## 卸载
 
-在 **Settings → Plugins → oh-my-zcode → uninstall** 卸载。项目中的 `.oh-my-zcode/` 运行数据会保留；重新安装或切换 marketplace 前先移除已有副本。
+在 **Settings → Plugins → oh-my-zcode → uninstall** 卸载。项目中的 `.oh-my-zcode/` 运行数据会保留；重新安装或切换 marketplace 前先移除已有副本。在 Windows 上，如果安装了执行层守卫，请在卸载插件前运行 `oh-my-zcode guard uninstall --apply`（若已在主机中卸载，请手动从用户 `PATH` 中移除守卫目录）。
 
 ## 许可证
 

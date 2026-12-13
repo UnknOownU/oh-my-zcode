@@ -42,6 +42,8 @@ oh-my-zcode/
   bin/
 ```
 
+In `bin/`, a Windows native package holds `oh-my-zcode.exe` and the execution-guard shim `oh-my-zcode-guard.exe`; a universal package holds the launcher, the five runtimes under `bin/<target>/`, and `bin/x86_64-pc-windows-msvc/oh-my-zcode-guard.exe`.
+
 On macOS, **⌘⇧.** shows hidden folders such as `.zcode-plugin` in Finder. GitHub Release distribution ZIPs contain `marketplace.json`, `SHA256SUMS`, and a nested `plugins/oh-my-zcode/4.0.0/plugin.zip`. Extract that inner ZIP to obtain the plugin folder shown above. The download page links directly to the inner ZIP.
 
 For a local marketplace, put the extracted `oh-my-zcode` folder beside a new `marketplace.json`, inside a folder such as `oh-my-zcode-local/`:
@@ -78,7 +80,7 @@ Do not paste a ZIP URL into Add marketplace. If ZCode reports `git clone ...zip.
 
 After moving to `unknoownu`, switching between native and universal URLs replaces the registered source without creating another plugin identity; it does not replace already installed package files. Reinstall when switching package forms at the same version.
 
-Uninstalling does not require deleting your project's `.oh-my-zcode/` evidence or plans. Do not delete it during duplicate cleanup. When diagnosing installation, inspect ZCode's `installed_plugins.json` and its recorded installation path rather than assuming every marketplace uses the `unknoownu` cache directory.
+Uninstalling does not require deleting your project's `.oh-my-zcode/` evidence or plans. On Windows, if you installed the execution-level guard, run `oh-my-zcode guard uninstall --apply` before uninstalling the plugin from ZCode (fully quit ZCode first if it reports shims still in use; it keeps `path-backup.json`, your copy of the previous `PATH`); if the plugin was already uninstalled in ZCode (which removes the plugin binary and data directory together unless `--keep-data` was passed), remove the `<plugin data dir>\guard` entry from your Windows user `PATH` by hand. Do not delete it during duplicate cleanup. When diagnosing installation, inspect ZCode's `installed_plugins.json` and its recorded installation path rather than assuming every marketplace uses the `unknoownu` cache directory.
 
 The official ZAI marketplace can offer this plugin only after its maintainers accept and publish it. A submitted pull request alone does not make it available there.
 
@@ -87,7 +89,7 @@ The official ZAI marketplace can offer this plugin only after its maintainers ac
 Native packages run the gates and scope server without Node; the universal package requires Node 22+ for its launcher. Other MCP servers remain separate tools:
 
 - **Codegraph** requires Node and npm. From the installed plugin directory, run `npm --prefix vendor/codegraph ci --omit=dev --no-audit --no-fund`, then restart ZCode. Its dependency lockfile selects the package version and npm selects its platform dependency. No first-party hook runs npm or downloads tools.
-- **Semgrep** requires the `semgrep` command on `PATH`.
+- **Semgrep** requires the `semgrep` command on `PATH`. When the Windows execution-level guard is installed, `semgrep mcp` is exempted, so ZCode starts the SAST server normally while every other `semgrep` invocation remains refused.
 - **OSV Scanner** requires the `osv-scanner` command on `PATH`.
 - **grep.app** uses an external HTTP server.
 

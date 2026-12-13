@@ -60,6 +60,15 @@ pub(super) enum Entry {
     ScopeAttackPass {
         command: String,
     },
+    GuardPass {
+        tool: String,
+        command: String,
+    },
+    GuardRefuse {
+        tool: String,
+        reason: String,
+        command: String,
+    },
     DispatchBlock {
         reason: String,
         prompt: String,
@@ -87,6 +96,45 @@ fn path(context: &Context) -> Result<PathBuf, HookError> {
             "{}.jsonl",
             workspace::session_key(&context.session_id)
         )))
+}
+
+pub(crate) fn record_guard_pass(
+    session_id: &str,
+    cwd: &std::path::Path,
+    tool: &str,
+    command: &str,
+) {
+    let context = Context {
+        session_id: session_id.to_owned(),
+        cwd: Some(cwd.to_path_buf()),
+    };
+    record(
+        &context,
+        Entry::GuardPass {
+            tool: tool.to_owned(),
+            command: truncate(command, 200),
+        },
+    );
+}
+
+pub(crate) fn record_guard_refuse(
+    session_id: &str,
+    cwd: &std::path::Path,
+    tool: &str,
+    reason_and_command: (&str, &str),
+) {
+    let context = Context {
+        session_id: session_id.to_owned(),
+        cwd: Some(cwd.to_path_buf()),
+    };
+    record(
+        &context,
+        Entry::GuardRefuse {
+            tool: tool.to_owned(),
+            reason: reason_and_command.0.to_owned(),
+            command: truncate(reason_and_command.1, 200),
+        },
+    );
 }
 
 pub(super) fn record(context: &Context, entry: Entry) {

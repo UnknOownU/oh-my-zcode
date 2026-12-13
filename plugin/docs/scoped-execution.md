@@ -42,6 +42,44 @@ The scope hook reads a command as text. It closes the families named in the cont
 | L7 | indirection through `BASH_ENV` | `echo 'nuclei -u https://x.test' > env.sh; BASH_ENV=env.sh bash script.sh` | every non-interactive bash runs `env.sh` before `script.sh`; the gate sees neither the file nor its content (read, not measured) | closed when the bare name is spelled: it is resolved on the Windows `PATH` and meets the guard. Not closed: a profile or an assignment that puts the real directory ahead of the guard's, or drops the guard's from `PATH` |
 | L8 | indirection through `PATH` | `mkdir bin; printf '#!/bin/sh\nnuclei -u https://x.test\n' > bin/ls; chmod +x bin/ls; PATH="$PWD/bin:$PATH"; ls` | the shell launches the first `ls` on `PATH`; the gate sees the name `ls` (read, not measured) | closed when the bare name is spelled: it is resolved on the Windows `PATH` and meets the guard. Not closed: a profile or an assignment that puts the real directory ahead of the guard's, or drops the guard's from `PATH` |
 
+## Execution-level guard (Windows)
+
+The execution-level guard is twelve copies of the shim `oh-my-zcode-guard.exe`, one `<tool>.exe` per recognized attack tool (including `zap.sh.exe`; never a `<tool>.sh` file), placed in `<plugin data dir>\guard\` at position 1 of the Windows user `PATH`. It is installed only by an explicit `oh-my-zcode guard install --apply` and removed by `oh-my-zcode guard uninstall --apply`; without `--apply` both commands only preview. `oh-my-zcode guard status` reports its state and `oh-my-zcode guard list` prints the twelve names. It takes effect in ZCode's Bash tool only after ZCode is fully quit and relaunched. Because it intercepts the bare-name lookup itself, it also covers launches inside subagents, where hooks do not fire.
+
+Before running `guard install --apply`, know what it changes:
+
+- It puts the guard directory at position 1 of the Windows user `PATH` (`HKCU\Environment\Path`, value kind kept). Every process this user starts afterwards sees it, terminals outside ZCode included. The first install saves the previous value in `<plugin data dir>\guard\path-backup.json`; uninstall keeps that file as your recovery copy.
+- Once installed, every `semgrep` subcommand except `semgrep mcp`, and every target-less form such as `nuclei -version`, is refused for this Windows user in every terminal, armed scope or not. The twelve names answer exit `3` even for tools that are not installed.
+- It takes effect in ZCode's Bash tool only after ZCode is fully quit (from the tray menu) and relaunched.
+- Windows cannot replace or delete a shim while a process runs from it (a guarded tool, or ZCode's own `semgrep mcp` server). `guard install --apply` and `guard uninstall --apply` rename such a shim aside to `<name>.exe.old-<n>` and name it in their output; fully quit ZCode, then run either command again to delete it. Uninstall reports the guard removed only when nothing of it remains.
+- Run `guard uninstall --apply` before uninstalling the plugin in ZCode.
+
+Each launch is decided in this order:
+
+0. **Own-server exception.** The exact launch `semgrep mcp` (command and arguments, nothing else) is the plugin's own MCP server; the validator checks it byte for byte against `.zcode-plugin/plugin.json`. It waives the checks below.
+1. **Target grammar exists.** `semgrep` (other than `semgrep mcp`) and `hydra` have no target grammar in the scope gate and are refused, armed or not.
+2. **Armed scope.** The scope is read from `resolve_read_root(current_dir())` only; `ZCODE_PROJECT_DIR` and `SCOPE_ROOT` are ignored.
+3. **Target grammar.** The arguments pass the scope gate's exact target grammar (`targets::confine`).
+4. **Standard input.** Standard input is neither a pipe nor a file (`GetFileType` on Windows; FIFO and file metadata on Unix).
+
+An authorized launch looks for the real tool further down `PATH`, skipping every directory that holds a `guard-state.json` (any guard directory, including a leftover one), so two guard directories never launch each other. Each shim also counts the guard shims a launch chain has passed in `OH_MY_ZCODE_GUARD_HOPS` and refuses past eight.
+
+Refusals and exit codes:
+
+- Exit `3`, no target grammar: `<name> is guarded by oh-my-zcode: the scope gate has no target grammar for it, so it does not run while the guard is installed, armed or not. ...` on stderr.
+- Exit `3`, no armed scope: `<name> is guarded by oh-my-zcode: it runs only inside an armed security scope. ...` on stderr.
+- Exit `3`, armed scope that does not cover the launch: `Scope gate: <reason>` followed by `Guarded by oh-my-zcode: the scope armed for this project does not cover that launch.`, where `<reason>` is the text gate's own reason (for example `unsupported target syntax: attack commands require one invocation without pipes, redirections or substitutions`).
+- Exit `4`: the real tool is not found on `PATH` behind the guard directory.
+- Exit `5`: the host's `installed_plugins.json` is unreadable or invalid, the plugin binary is missing at its recorded path or cannot be started (the message gives the system error), or a launch loop passed more than eight guard shims.
+
+An authorized launch runs the real tool and passes its full 32-bit exit status through. Real tools can also exit with `3`, `4` or `5`, and Windows PowerShell 5.1 reports `1` under `-Command` for any non-zero native exit, so the stderr text and the exit code together identify a guard refusal.
+
+**Dormant state.** When `installed_plugins.json` is valid but holds no entry for this plugin (for example after a host uninstall with `--keep-data`), the shim prints one notice with manual cleanup instructions on stderr and launches the next real tool on `PATH`.
+
+**Journal.** Inside a ZCode session (`ZCODE_SESSION_ID` set), each decision is journaled as `guard_pass` or `guard_refuse` under `oh-my-zcode/audit/v3`; outside a session, as in a terminal, nothing is written.
+
+**Residual limits.** The guard does not catch an absolute or relative path to the real executable, a `PATH` override in the command, a renamed copy, a launch inside a container or WSL distribution (L6), or an interpreter entry point such as `python -m ...`; the text scope gate stays active beside it. Off Windows, `guard install`, `guard uninstall` and `guard status` report that they are unsupported.
+
 # Citation identity
 
 A retrieved source is identified by the parsed URL. URL-standard scheme/host canonicalization and removal of the document fragment are applied. Scheme, hostname including `www`, path case, trailing path slash, query case and values, and document version remain significant. A PDF, an abstract page, HTTP and HTTPS endpoints, and different arXiv versions require their own retrievals. Fetched URL data is not stripped of punctuation. Use explicit Markdown links when a sentence ends immediately after a URL so its exact boundary is clear.

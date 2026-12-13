@@ -206,19 +206,5 @@ fn command_flag(command: &str, flag: &str) -> bool {
 }
 
 fn attack_tool(command: &str) -> bool {
-    matches!(
-        command,
-        "nuclei"
-            | "semgrep"
-            | "sqlmap"
-            | "nmap"
-            | "ffuf"
-            | "nikto"
-            | "naabu"
-            | "subfinder"
-            | "katana"
-            | "hydra"
-            | "zap-baseline"
-            | "zap.sh"
-    )
+    crate::guard::is_guarded(command)
 }

@@ -99,6 +99,10 @@ pub(super) fn session_start(input: &[u8]) -> Result<Option<String>, HookError> {
         additional_context.push(' ');
         additional_context.push_str(&notice);
     }
+    if let Some(notice) = crate::guard::session_notice() {
+        additional_context.push(' ');
+        additional_context.push_str(&notice);
+    }
     output(&SessionOutput {
         hook_specific_output: SessionContext {
             hook_event_name: "SessionStart",

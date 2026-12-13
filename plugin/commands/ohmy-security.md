@@ -27,6 +27,8 @@ Freeze the scope to `.oh-my-zcode/security/<run>/scope.json`. Anything discovere
 
 ## Step 0.6: PREFLIGHT
 
+On Windows, check whether the session-start context carries a `GUARD oh-my-zcode:` line. If absent, the execution-level guard is installed and current (or the host is not Windows). If present, the guard is absent or out of date: tell the user, ask for explicit confirmation, and only on their yes run the printed `"<exe>" guard install --apply` command — then remind them to fully quit and relaunch ZCode before relying on the guards in the Bash tool. If that command reports files in use, tell the user to fully quit ZCode and run it once more.
+
 Check which of the security tools are on PATH: nuclei, semgrep, sqlmap, nmap, ffuf. Report exactly what is missing and adapt: no sqlmap -> manual injection payloads via curl; nothing active available -> SAST-only, and say so.
 
 ## Step 1: FRAME it

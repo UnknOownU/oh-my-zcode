@@ -207,7 +207,7 @@ Design rationale, mechanism by mechanism: [docs/council.md](docs/council.md).
 /ohmy-redteam https://staging.ourapp.io — full chain, we own staging
 ```
 
-The cage is a guardrail, not an authorization oracle: hooks see main-session commands and dispatches, not subagent internals. It raises the bar mechanically; it does not replace the operator's judgment.
+The cage is a guardrail, not an authorization oracle: hooks see main-session commands and dispatches, not subagent internals; on Windows, installing the optional execution-level guard (`oh-my-zcode guard install --apply`) extends bare-name coverage of the twelve recognized attack tools into subagents as well (see [scoped execution](docs/scoped-execution.md)). It raises the bar mechanically; it does not replace the operator's judgment.
 
 The text gate closes the families it names in [scoped execution](docs/scoped-execution.md), under "Known limits of the text gate"; those families stay open until the execution-level guard is installed, which then closes a launch by the tool's bare name, and not a launch inside a container or WSL, nor behind a `PATH` that puts the real directory ahead of the guard's or drops the guard's from it, nor by a path to the real file.
 
@@ -231,7 +231,7 @@ The required runtime is a ZCode host and **Node.js 22+ on `PATH`**. Agent frontm
 The following integrations are optional and run only when their MCP server or command is used:
 
 - `grep` connects to `https://mcp.grep.app` for public code search.
-- `semgrep` needs the `semgrep` executable on `PATH` and starts `semgrep mcp`.
+- `semgrep` needs the `semgrep` executable on `PATH` and starts `semgrep mcp`. When the Windows execution-level guard is installed, `semgrep mcp` is exempted from it; every other `semgrep` launch stays guarded.
 - `osv-scanner` needs the `osv-scanner` executable on `PATH` and starts `osv-scanner experimental-mcp`.
 - `codegraph` needs Node and npm. From the installed plugin directory, opt in with `npm --prefix vendor/codegraph ci --omit=dev --no-audit --no-fund`; this can download the locked package and its platform dependency from npm. The lockfile records `@colbymchenry/codegraph` 1.5.0 as MIT. Its source repository is not asserted because it is not available in this checkout; use the [npm registry record](https://registry.npmjs.org/@colbymchenry%2Fcodegraph) rather than a guessed source link.
 
@@ -264,7 +264,7 @@ The plugin ships **five** MCP servers, declared in [`.zcode-plugin/plugin.json`]
 | Server | Transport | What it is |
 |---|---|---|
 | `scope` | stdio (`node ${ZCODE_PLUGIN_ROOT}/bin/launch.mjs scope-mcp`) | the authorization scope: `get_scope` (read-only, reports armed/expired with the re-arm hint) and `revoke` (disarm now) |
-| `semgrep` | stdio (`semgrep mcp`) | static analysis — needs the `semgrep` binary: `pip install semgrep` |
+| `semgrep` | stdio (`semgrep mcp`) | static analysis — needs the `semgrep` binary: `pip install semgrep`; exempted from the Windows execution-level guard when installed |
 | `osv-scanner` | stdio (`osv-scanner experimental-mcp`) | dependency CVE scanning — needs the `osv-scanner` binary: `scoop install osv-scanner` |
 | `grep` | http (`https://mcp.grep.app`) | code search across public repositories, no binary needed |
 | `codegraph` | stdio (external Node package) | local code indexing; install its locked dependencies as described in [distribution](docs/distribution.md#optional-external-servers) |
@@ -340,7 +340,7 @@ The installed plugin contains these public surfaces:
 | `commands/` | six slash-command definitions |
 | `skills/` | six pipeline and review skill definitions |
 | `hooks/hooks.json` | host hook matchers and launcher invocations |
-| `bin/` | the Node launcher and five bundled platform binaries in the 4.0.0 archive |
+| `bin/` | the Node launcher, five bundled platform binaries, and the Windows execution-guard shim (`oh-my-zcode-guard.exe`) in the 4.0.0 archive |
 | `vendor/codegraph/` | optional npm package manifest and lockfile |
 
 Commands and hooks write project-local `.oh-my-zcode/` state. Depending on the command, this includes `evidence/`, `plans/`, `research/`, `council/`, and `security/` records; the security commands may also write scope and loot files. The update notice writes its rate-limit/disable state to the per-user ZCode plugin-data directory described above.
@@ -380,7 +380,7 @@ Versioning follows [docs/versioning.md](docs/versioning.md) — the 1.x line clo
 
 ## Uninstalling
 
-**Settings → Plugins → oh-my-zcode → uninstall.** Run data stays in `.oh-my-zcode/`.
+**Settings → Plugins → oh-my-zcode → uninstall.** Run data stays in `.oh-my-zcode/`. On Windows, if you installed the execution-level guard, run `oh-my-zcode guard uninstall --apply` before uninstalling the plugin (or, after a host uninstall, remove the guard directory from your user `PATH` by hand).
 
 ## License
 

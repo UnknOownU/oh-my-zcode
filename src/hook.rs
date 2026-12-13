@@ -15,9 +15,11 @@ mod stop;
 mod targets;
 mod update;
 
+pub(crate) use audit::{record_guard_pass, record_guard_refuse};
 pub use refusal::CONDUCT;
 use serde::Serialize;
 pub use source_identity::IdentityError;
+pub(crate) use targets::{TargetError, confine_guard, has_target_grammar};
 
 #[derive(Debug, thiserror::Error)]
 pub enum HookError {

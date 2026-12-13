@@ -237,6 +237,61 @@ fn native_executable_bytes_are_not_treated_as_utf8_content()
 }
 
 #[test]
+fn own_server_exception_must_match_manifest_byte_for_byte() -> Result<(), Box<dyn std::error::Error>>
+{
+    // Given a manifest whose semgrep server no longer matches the guard's own-server exception.
+    let temp = fixture()?;
+    let path = temp.path().join(".zcode-plugin/plugin.json");
+    let text = fs::read_to_string(&path)?.replace(
+        r#""command":"semgrep","args":["mcp"]"#,
+        r#""command":"semgrep","args":["scan"]"#,
+    );
+    fs::write(path, text)?;
+    // When source validation runs.
+    let report = validate(temp.path(), false)?;
+    // Then the drift between the guard exception and the manifest is an error.
+    assert!(
+        report
+            .errors
+            .iter()
+            .any(|error| error.contains("mcpServers.semgrep") && error.contains("own-server")),
+        "own-server drift was accepted: {report}"
+    );
+    Ok(())
+}
+
+#[test]
+fn packaged_native_windows_runtime_requires_guard_shim() -> Result<(), Box<dyn std::error::Error>> {
+    // Given a native Windows package with its runtime but without the guard shim.
+    let temp = fixture()?;
+    for relative in [".zcode-plugin/plugin.json", "hooks/hooks.json"] {
+        let path = temp.path().join(relative);
+        let text =
+            fs::read_to_string(&path)?.replace("/bin/oh-my-zcode\"", "/bin/oh-my-zcode.exe\"");
+        fs::write(path, text)?;
+    }
+    fs::create_dir(temp.path().join("bin"))?;
+    fs::write(temp.path().join("bin/oh-my-zcode.exe"), [0xff, 0xfe, 0])?;
+    // When packaged validation runs.
+    let missing = validate(temp.path(), true)?;
+    // Then the omitted shim is reported, and shipping it satisfies the contract.
+    assert!(
+        missing
+            .errors
+            .iter()
+            .any(|error| error.contains("bin/oh-my-zcode-guard.exe")),
+        "missing guard shim was accepted: {missing}"
+    );
+    fs::write(
+        temp.path().join("bin/oh-my-zcode-guard.exe"),
+        [0xff, 0xfe, 0],
+    )?;
+    let complete = validate(temp.path(), true)?;
+    assert!(complete.is_valid(), "{complete}");
+    Ok(())
+}
+
+#[test]
 fn unmeasured_pin_is_reported_and_still_valid() -> Result<(), Box<dyn std::error::Error>> {
     // Given the contract fixture with its pinned model.
     let temp = fixture()?;
