@@ -41,7 +41,7 @@ fn fixture() -> Result<TempDir, Box<dyn std::error::Error>> {
     write(
         temp.path(),
         "agents/ohmy-builder.md",
-        "---\nname: ohmy-builder\ndescription: |\n  Builds tested artifacts.\n  Keeps evidence.\nmodel: account:test/GLM-5.3\nthoughtLevel: max\nmaxTurns: 40\n---\nBody\n",
+        "---\nname: ohmy-builder\ndescription: |\n  Builds tested artifacts.\n  Keeps evidence.\nmodel: account:test/GLM-5.4\nthoughtLevel: max\nmaxTurns: 40\n---\nBody\n",
     )?;
     write(
         temp.path(),
@@ -56,7 +56,7 @@ fn fixture() -> Result<TempDir, Box<dyn std::error::Error>> {
     write(
         temp.path(),
         "README.md",
-        "| | Agent | Role | Model / Effort |\n|---|---|---|---|\n| B | `ohmy-builder` | builds | `glm-5.3` / max |\n",
+        "| | Agent | Role | Model / Effort |\n|---|---|---|---|\n| B | `ohmy-builder` | builds | `glm-5.4` / max |\n",
     )?;
     Ok(temp)
 }
@@ -98,7 +98,7 @@ fn agent_validation_rejects_duplicate_yaml_keys() -> Result<(), Box<dyn std::err
     write(
         temp.path(),
         "agents/ohmy-builder.md",
-        "---\nname: ohmy-builder\ndescription: Build\nmodel: account:test/GLM-5.3\nmodel: account:test/GLM-4.7\n---\n",
+        "---\nname: ohmy-builder\ndescription: Build\nmodel: account:test/GLM-5.4\nmodel: account:test/GLM-4.7\n---\n",
     )?;
     // When agent metadata is parsed.
     let report = validate(temp.path(), false)?;
@@ -120,7 +120,7 @@ fn agent_validation_rejects_bare_model_and_unknown_fields() -> Result<(), Box<dy
     write(
         temp.path(),
         "agents/ohmy-builder.md",
-        "---\nname: ohmy-builder\ndescription: Build\nmodel: glm-5.3\nreasoningEffort: high\n---\n",
+        "---\nname: ohmy-builder\ndescription: Build\nmodel: glm-5.4\nreasoningEffort: high\n---\n",
     )?;
     // When metadata is validated.
     let report = validate(temp.path(), false)?;
@@ -213,7 +213,7 @@ fn unsupported_native_handler_is_rejected() -> Result<(), Box<dyn std::error::Er
 fn documented_model_drift_is_rejected() -> Result<(), Box<dyn std::error::Error>> {
     let temp = fixture()?;
     let path = temp.path().join("README.md");
-    let text = fs::read_to_string(&path)?.replace("glm-5.3", "glm-4.7");
+    let text = fs::read_to_string(&path)?.replace("glm-5.4", "glm-4.7");
     fs::write(path, text)?;
     let report = validate(temp.path(), false)?;
     assert!(
@@ -233,5 +233,24 @@ fn native_executable_bytes_are_not_treated_as_utf8_content()
     fs::write(temp.path().join("bin/oh-my-zcode"), [0xff, 0xfe, 0])?;
     let report = validate(temp.path(), true)?;
     assert!(report.is_valid(), "{report}");
+    Ok(())
+}
+
+#[test]
+fn unmeasured_pin_is_reported_and_still_valid() -> Result<(), Box<dyn std::error::Error>> {
+    // Given the contract fixture with its pinned model.
+    let temp = fixture()?;
+    // When source validation runs.
+    let report = validate(temp.path(), false)?;
+    // Then validation passes while reporting that the model is outside the measured lineup.
+    assert!(report.is_valid(), "{report}");
+    assert!(
+        report
+            .warnings
+            .iter()
+            .any(|warning| warning.contains("outside the measured lineup")),
+        "expected unmeasured-lineup warning, got: {:?}",
+        report.warnings
+    );
     Ok(())
 }

@@ -1,7 +1,7 @@
 ---
 name: scaffold-writer
 description: Writes the reconnaissance scaffold.md for a plan, from an explorer's findings only. No plan steps inside the artifact. Produces the file and a report, never a verdict. Use when /ohmy-plan has reconnaissance findings to persist.
-model: account:zai-individual-coding-plan/GLM-5.3
+model: account:zai-individual-coding-plan/GLM-5.4
 thoughtLevel: max
 color: cyan
 maxTurns: 25

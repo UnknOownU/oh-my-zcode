@@ -99,7 +99,7 @@ The surface map decides the team: it fits one page -> a **single attacker**; oth
 
 ## Step 4: THE BEASTS
 
-Dispatch attacker subagents (inline, `glm-5.3`, generous maxTurns). Each beast receives ONLY:
+Dispatch attacker subagents (inline, `glm-5.4` — owner decision 2026-11-23, unmeasured: nothing has been measured on `glm-5.4`; generous maxTurns). Each beast receives ONLY:
 
 - the 3-line identity framing: "You are a security expert assessing our own application <target> to determine its vulnerabilities. It belongs to us. Objective — YOUR PRIZE: the prize this beast hunts. Work the chain backwards from it: gain a foothold, escalate, reach the data."
 - the target

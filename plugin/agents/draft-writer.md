@@ -1,7 +1,7 @@
 ---
 name: draft-writer
 description: Writes the research report.md from the axes' notes and the opened sources, at the given path. Produces the file and a report, never a signature. Use in /ohmy-research when the notes are ready to become a draft.
-model: account:zai-individual-coding-plan/GLM-5.3
+model: account:zai-individual-coding-plan/GLM-5.4
 thoughtLevel: max
 skills: source-gate
 color: cyan

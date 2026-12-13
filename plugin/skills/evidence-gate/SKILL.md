@@ -70,6 +70,8 @@ when_to_use: when a plan or code change is being verified, routed, or its verdic
 | Verifier | `glm-5.3` | high | glm-4.7 was **removed from this role**: on real multi-file patches it returns FAIL on 94% of its verdicts, rejects **77.8% of correct code**, and names the actual defect only **11.8%** of the time |
 | Forbidden for judging | `glm-5-turbo` | — | **3% false-OK**, the only model to have approved broken code |
 
+Live pins are owner settings, not measurements: since 2026-11-23 Builder and Reviewer run `glm-5.4`, and since 2026-09-22 Verifier runs `glm-5.3-flash`. This table reports what was measured on `glm-5.3`; nothing has been measured on `glm-5.4`. See `docs/routing.md`.
+
 **Aliases never to use for diversity**: `glm-5.2`, `glm-5.1`, `glm-5` answer as `glm-5.3`; `glm-4.5-air` answers as `glm-4.7`.
 
 ## GLM-specific traps, measured

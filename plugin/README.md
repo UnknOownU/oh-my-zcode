@@ -8,7 +8,7 @@
 
 [English](README.md) · [简体中文](README_CN.md) · [Français](README_FR.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/UnknOownU/oh-my-zcode/blob/main/LICENSE) [![ZCode Plugin](https://img.shields.io/badge/ZCode-plugin-8A2BE2.svg)](.zcode-plugin/plugin.json) [![GLM](https://img.shields.io/badge/models-GLM-5.3-blueviolet.svg)](docs/routing.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/UnknOownU/oh-my-zcode/blob/main/LICENSE) [![ZCode Plugin](https://img.shields.io/badge/ZCode-plugin-8A2BE2.svg)](.zcode-plugin/plugin.json) [![GLM](https://img.shields.io/badge/models-GLM-5.4-blueviolet.svg)](docs/routing.md)
 
 <details>
 <summary>Table of Contents</summary>
@@ -180,7 +180,7 @@ Design rationale, mechanism by mechanism: [docs/council.md](docs/council.md).
 **You get:** `report.md` and `SOURCES: VERIFIED` in `.oh-my-zcode/research/<run>/` — signed only after the orchestrator opened the sources itself, and the citation gate checks that signature against what was actually fetched this session.
 
 ```
-/ohmy-research does GLM-5.3 actually benefit from chain-of-thought on code tasks?
+/ohmy-research does GLM-5.4 actually benefit from chain-of-thought on code tasks?
 ```
 
 #### /ohmy-security
@@ -224,7 +224,7 @@ Proof details, expected output assertions, built artifacts and host limits: [pro
 
 ### Dependencies and network
 
-The required runtime is a ZCode host and **Node.js 22+ on `PATH`**. Agent frontmatter routes the bundled roles to the ZAI Coding Plan models `account:zai-individual-coding-plan/GLM-5.3` and `account:zai-individual-coding-plan/GLM-5.3-Flash`, with the declared effort level. Model availability, account limits, and provider traffic follow the ZAI Coding Plan and ZCode host. Rust, Cargo, and a compiler are development-only requirements; the universal archive does not need them.
+The required runtime is a ZCode host and **Node.js 22+ on `PATH`**. Agent frontmatter routes the bundled roles to the ZAI Coding Plan models `account:zai-individual-coding-plan/GLM-5.4` and `account:zai-individual-coding-plan/GLM-5.3-Flash`, with the declared effort level. Model availability, account limits, and provider traffic follow the ZAI Coding Plan and ZCode host. Rust, Cargo, and a compiler are development-only requirements; the universal archive does not need them.
 
 The following integrations are optional and run only when their MCP server or command is used:
 
@@ -279,20 +279,20 @@ The writer family exists so no orchestrator holds the pen: 🔵 `explorer` reads
 
 | | Agent | Role | Model / Effort |
 |---|---|---|---|
-| 🟣 | `plan-critic` | checks the plan before a line is written | `glm-5.3` / max |
-| 🟣 | `scaffold-critic` | checks the recon scaffold before the plan exists | `glm-5.3` / max |
+| 🟣 | `plan-critic` | checks the plan before a line is written | `glm-5.4` / max |
+| 🟣 | `scaffold-critic` | checks the recon scaffold before the plan exists | `glm-5.4` / max |
 | 🔵 | `explorer` | read-only reconnaissance before any scaffold | `glm-5.3-flash` / max |
-| 🔵 | `scaffold-writer` | writes `scaffold.md` from explorer findings — never a verdict | `glm-5.3` / max |
-| 🔵 | `plan-writer` | writes/revises `plan.md` — never a verdict | `glm-5.3` / max |
-| 🔵 | `draft-writer` | writes the research `report.md` — never a signature | `glm-5.3` / max |
-| 🔵 | `builder` | implements, never validates itself | `glm-5.3` / max |
-| 🟡 | `reviewer` | commit-first, read-only, locked verdict | `glm-5.3` / max |
+| 🔵 | `scaffold-writer` | writes `scaffold.md` from explorer findings — never a verdict | `glm-5.4` / max |
+| 🔵 | `plan-writer` | writes/revises `plan.md` — never a verdict | `glm-5.4` / max |
+| 🔵 | `draft-writer` | writes the research `report.md` — never a signature | `glm-5.4` / max |
+| 🔵 | `builder` | implements, never validates itself | `glm-5.4` / max |
+| 🟡 | `reviewer` | commit-first, read-only, locked verdict | `glm-5.4` / max |
 | 🟠 | `verifier` | signs on execution evidence | `glm-5.3-flash` / max |
 | 🟠 | `source-verifier` | confronts each claim with its source | `glm-5.3-flash` / max |
 | 🟠 | `finding-verifier` | re-executes security findings, never re-reasons | `glm-5.3-flash` / max |
-| 🟣 | `council-analyst` | council judge — feasibility lens, blind, criteria before reading | `glm-5.3` / max |
-| 🟣 | `council-skeptic` | council judge — risk lens, strongest honest case against | `glm-5.3` / max |
-| 🟣 | `council-strategist` | council judge — value lens, should this exist at all | `glm-5.3` / max |
+| 🟣 | `council-analyst` | council judge — feasibility lens, blind, criteria before reading | `glm-5.4` / max |
+| 🟣 | `council-skeptic` | council judge — risk lens, strongest honest case against | `glm-5.4` / max |
+| 🟣 | `council-strategist` | council judge — value lens, should this exist at all | `glm-5.4` / max |
 | 🔵 | `council-innovator` | council creative — novel angles ON the idea | `glm-5.3-flash` / max |
 | 🔵 | `council-explorer` | council creative — unexplored territories, ideates before reading | `glm-5.3-flash` / max |
 | 🟢 | `vision` | the session's eyes — read-only description of one image, never a verdict | `glm-5.3-flash` / max |
@@ -308,6 +308,8 @@ Measured routing (all seats run `max` by owner setting since 3.0.0; the measurem
 | Finding Verifier | `glm-5.3` | max | adversarial verification eliminates 49.5% of candidates (OpenAnt); re-reasoning-only suppresses 22.25% TP (Sifting the Noise); max cost accepted at 28.67 pts/review |
 | ⛔ Forbidden for judging | `glm-5-turbo` | — | 3% false-OK, the only model to have approved broken code |
 
+The table above reports what was measured on `glm-5.3`. Live pins differ by owner decision and are unmeasured: since 2026-11-23 the ten seats listed with `glm-5.4` in the roles table run GLM-5.4, and since 2026-09-22 the three verifier seats have run `glm-5.3-flash`. Current values and their status: [docs/routing.md](docs/routing.md).
+
 Never route a role to `glm-5.2`, `glm-5.1`, `glm-5` or `glm-4.5-air`: on the Coding Plan these are **aliases** answering as `glm-5.3` or `glm-4.7` — the "model diversity" would be fake.
 
 Set `max_tokens` to **131072** — the documented ceiling — and never below. You are billed for the tokens generated, not for the limit you allow, and a cut-off response cannot carry a verdict.
@@ -317,7 +319,7 @@ Set `max_tokens` to **131072** — the documented ceiling — and never below. Y
 Each role's model and thinking level live in one place: the agent's frontmatter in `agents/*.md`.
 
 ```yaml
-model: account:zai-individual-coding-plan/GLM-5.3
+model: account:zai-individual-coding-plan/GLM-5.4
 thoughtLevel: max
 ```
 

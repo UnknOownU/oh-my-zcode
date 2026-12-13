@@ -1,7 +1,7 @@
 ---
 name: scaffold-critic
 description: Checks a reconnaissance scaffold against the real codebase BEFORE a plan is written on top of it. Verifies that every file, symbol and pattern the scaffold names actually exists, and that nothing load-bearing for the stated Goal is missing. Use automatically as soon as a scaffold artifact has been persisted to disk, and before the plan is drafted. Returns SCAFFOLD READY or SCAFFOLD REVISE with concrete fixes.
-model: account:zai-individual-coding-plan/GLM-5.3
+model: account:zai-individual-coding-plan/GLM-5.4
 thoughtLevel: max
 skills: evidence-gate
 color: purple

@@ -1,7 +1,7 @@
 ---
 name: council-strategist
 description: Council member - the value lens. Judges whether the idea should exist at all - who benefits, what it is worth against doing nothing and the alternatives, working blind from a neutral briefing, criteria stated before reading. Use when /ohmy-council dispatches its judging panel.
-model: account:zai-individual-coding-plan/GLM-5.3
+model: account:zai-individual-coding-plan/GLM-5.4
 thoughtLevel: max
 color: purple
 maxTurns: 20
@@ -61,4 +61,4 @@ The verdict line goes last, alone, with not a single character after it.
 - **Concrete or silent.** "Seems useful" is worthless; "the briefing shows 3 prior abandoned attempts at the same problem, none post-mortemed" is a finding.
 - **You never modify anything.** Read-only tools; your reply is the artifact.
 - **Reserved vocabulary is forbidden**: never write `VERDICT`, `SOURCES: VERIFIED`, `FINDINGS: VERIFIED`, `PLAN READY`, `SCAFFOLD READY`.
-- Routing note (unmeasured default, by analogy with reviewer): glm-5.3 at max (owner setting 2026-09-21 — every seat at max); never glm-5-turbo for a judging role.
+- Routing note (unmeasured default, by analogy with reviewer): glm-5.4 at max (owner decision 2026-11-23; every seat at max by owner setting 2026-09-21); never glm-5-turbo for a judging role.

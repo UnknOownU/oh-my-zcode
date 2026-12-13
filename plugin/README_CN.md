@@ -8,7 +8,7 @@
 
 [English](README.md) · [简体中文](README_CN.md) · [Français](README_FR.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/UnknOownU/oh-my-zcode/blob/main/LICENSE) [![ZCode Plugin](https://img.shields.io/badge/ZCode-plugin-8A2BE2.svg)](.zcode-plugin/plugin.json) [![GLM](https://img.shields.io/badge/models-GLM-5.3-blueviolet.svg)](docs/routing.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/UnknOownU/oh-my-zcode/blob/main/LICENSE) [![ZCode Plugin](https://img.shields.io/badge/ZCode-plugin-8A2BE2.svg)](.zcode-plugin/plugin.json) [![GLM](https://img.shields.io/badge/models-GLM-5.4-blueviolet.svg)](docs/routing.md)
 
 <details>
 <summary>目录</summary>
@@ -167,7 +167,7 @@ builder 实现，reviewer 在新上下文中评审，verifier 执行决定性命
 
 ### 依赖和网络
 
-必需运行环境是支持插件的 ZCode 主机，以及 **PATH 中的 Node.js 22+**。agent frontmatter 将角色路由到 ZAI Coding Plan 模型 `account:zai-individual-coding-plan/GLM-5.3` 和 `account:zai-individual-coding-plan/GLM-5.3-Flash`，并使用各自声明的 effort。模型可用性、账户限制和服务商流量遵循 ZAI Coding Plan 与 ZCode 主机策略。Rust、Cargo 和编译器只用于开发；通用归档不需要它们。
+必需运行环境是支持插件的 ZCode 主机，以及 **PATH 中的 Node.js 22+**。agent frontmatter 将角色路由到 ZAI Coding Plan 模型 `account:zai-individual-coding-plan/GLM-5.4` 和 `account:zai-individual-coding-plan/GLM-5.3-Flash`，并使用各自声明的 effort。模型可用性、账户限制和服务商流量遵循 ZAI Coding Plan 与 ZCode 主机策略。Rust、Cargo 和编译器只用于开发；通用归档不需要它们。
 
 下面的集成只有在使用对应 MCP server 或命令时才会运行：
 
@@ -227,7 +227,7 @@ builder 实现，reviewer 在新上下文中评审，verifier 执行决定性命
 每个角色的模型和思考级别都写在 `agents/*.md` frontmatter 中，例如：
 
 ```yaml
-model: account:zai-individual-coding-plan/GLM-5.3
+model: account:zai-individual-coding-plan/GLM-5.4
 thoughtLevel: max
 ```
 

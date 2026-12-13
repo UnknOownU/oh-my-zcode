@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Reviews a Builder's artifact like a pull request review, in a fresh context. States its criteria BEFORE seeing the code, returns localised findings, then signs off or sends it back. Use after a Builder has delivered its artifact in the oh-my-zcode pipeline.
-model: account:zai-individual-coding-plan/GLM-5.3
+model: account:zai-individual-coding-plan/GLM-5.4
 thoughtLevel: max
 skills: evidence-gate, review-by-concern
 color: yellow

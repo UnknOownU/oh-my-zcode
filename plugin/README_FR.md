@@ -8,7 +8,7 @@
 
 [English](README.md) · [简体中文](README_CN.md)
 
-[![Licence : MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/UnknOownU/oh-my-zcode/blob/main/LICENSE) [![Plugin ZCode](https://img.shields.io/badge/ZCode-plugin-8A2BE2.svg)](.zcode-plugin/plugin.json) [![GLM](https://img.shields.io/badge/models-GLM-5.3-blueviolet.svg)](docs/routing.md)
+[![Licence : MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/UnknOownU/oh-my-zcode/blob/main/LICENSE) [![Plugin ZCode](https://img.shields.io/badge/ZCode-plugin-8A2BE2.svg)](.zcode-plugin/plugin.json) [![GLM](https://img.shields.io/badge/models-GLM-5.4-blueviolet.svg)](docs/routing.md)
 
 <details>
 <summary>Sommaire</summary>
@@ -180,7 +180,7 @@ La justification de chaque mécanisme se trouve dans [docs/council.md](docs/coun
 **Résultat :** `report.md` et `SOURCES: VERIFIED` dans `.oh-my-zcode/research/<run>/` — signature ajoutée après que l'orchestrateur a ouvert lui-même les sources ; la gate des citations vérifie cette signature par rapport aux pages réellement récupérées pendant la session.
 
 ```
-/ohmy-research GLM-5.3 bénéficie-t-il vraiment du chain-of-thought pour les tâches de code ?
+/ohmy-research GLM-5.4 bénéficie-t-il vraiment du chain-of-thought pour les tâches de code ?
 ```
 
 #### /ohmy-security
@@ -224,7 +224,7 @@ Détails des preuves, assertions sur les sorties attendues, artefacts construits
 
 ### Dépendances et réseau
 
-L'environnement requis est un hôte ZCode et **Node.js 22+ dans `PATH`**. Le frontmatter des agents route les rôles intégrés vers les modèles ZAI Coding Plan `account:zai-individual-coding-plan/GLM-5.3` et `account:zai-individual-coding-plan/GLM-5.3-Flash`, au niveau d'effort déclaré. La disponibilité des modèles, les limites du compte et le trafic fournisseur dépendent du ZAI Coding Plan et de l'hôte ZCode. Rust, Cargo et un compilateur ne sont requis que pour le développement ; l'archive universelle n'en a pas besoin.
+L'environnement requis est un hôte ZCode et **Node.js 22+ dans `PATH`**. Le frontmatter des agents route les rôles intégrés vers les modèles ZAI Coding Plan `account:zai-individual-coding-plan/GLM-5.4` et `account:zai-individual-coding-plan/GLM-5.3-Flash`, au niveau d'effort déclaré. La disponibilité des modèles, les limites du compte et le trafic fournisseur dépendent du ZAI Coding Plan et de l'hôte ZCode. Rust, Cargo et un compilateur ne sont requis que pour le développement ; l'archive universelle n'en a pas besoin.
 
 Les intégrations suivantes sont facultatives et ne s'exécutent que si leur serveur MCP ou leur commande est utilisé :
 
@@ -279,20 +279,20 @@ La famille des rédacteurs garantit qu'aucun orchestrateur ne tient le stylo : �
 
 | | Agent | Rôle | Modèle / effort |
 |---|---|---|---|
-| 🟣 | `plan-critic` | vérifie le plan avant la première ligne de code | `glm-5.3` / max |
-| 🟣 | `scaffold-critic` | vérifie le scaffold de reconnaissance avant la création du plan | `glm-5.3` / max |
+| 🟣 | `plan-critic` | vérifie le plan avant la première ligne de code | `glm-5.4` / max |
+| 🟣 | `scaffold-critic` | vérifie le scaffold de reconnaissance avant la création du plan | `glm-5.4` / max |
 | 🔵 | `explorer` | reconnaissance en lecture seule avant tout scaffold | `glm-5.3-flash` / max |
-| 🔵 | `scaffold-writer` | rédige `scaffold.md` à partir des constats de l'explorer — ne rend jamais de verdict | `glm-5.3` / max |
-| 🔵 | `plan-writer` | rédige ou révise `plan.md` — ne rend jamais de verdict | `glm-5.3` / max |
-| 🔵 | `draft-writer` | rédige le rapport de recherche `report.md` — ne signe jamais | `glm-5.3` / max |
-| 🔵 | `builder` | implémente sans jamais se valider lui-même | `glm-5.3` / max |
-| 🟡 | `reviewer` | lecture seule, commit d'abord, verdict verrouillé | `glm-5.3` / max |
+| 🔵 | `scaffold-writer` | rédige `scaffold.md` à partir des constats de l'explorer — ne rend jamais de verdict | `glm-5.4` / max |
+| 🔵 | `plan-writer` | rédige ou révise `plan.md` — ne rend jamais de verdict | `glm-5.4` / max |
+| 🔵 | `draft-writer` | rédige le rapport de recherche `report.md` — ne signe jamais | `glm-5.4` / max |
+| 🔵 | `builder` | implémente sans jamais se valider lui-même | `glm-5.4` / max |
+| 🟡 | `reviewer` | lecture seule, commit d'abord, verdict verrouillé | `glm-5.4` / max |
 | 🟠 | `verifier` | signe sur la base des preuves d'exécution | `glm-5.3-flash` / max |
 | 🟠 | `source-verifier` | confronte chaque affirmation à sa source | `glm-5.3-flash` / max |
 | 🟠 | `finding-verifier` | réexécute les constats de sécurité sans refaire le raisonnement | `glm-5.3-flash` / max |
-| 🟣 | `council-analyst` | juge du conseil — angle faisabilité, critères définis à l'aveugle avant lecture | `glm-5.3` / max |
-| 🟣 | `council-skeptic` | juge du conseil — angle risques, argument honnête le plus solide contre l'idée | `glm-5.3` / max |
-| 🟣 | `council-strategist` | juge du conseil — angle valeur, l'idée doit-elle exister ? | `glm-5.3` / max |
+| 🟣 | `council-analyst` | juge du conseil — angle faisabilité, critères définis à l'aveugle avant lecture | `glm-5.4` / max |
+| 🟣 | `council-skeptic` | juge du conseil — angle risques, argument honnête le plus solide contre l'idée | `glm-5.4` / max |
+| 🟣 | `council-strategist` | juge du conseil — angle valeur, l'idée doit-elle exister ? | `glm-5.4` / max |
 | 🔵 | `council-innovator` | créatif du conseil — angles nouveaux sur l'idée | `glm-5.3-flash` / max |
 | 🔵 | `council-explorer` | créatif du conseil — territoires inexplorés, idéation avant lecture | `glm-5.3-flash` / max |
 | 🟢 | `vision` | les yeux de la session — description en lecture seule d'une image, jamais un verdict | `glm-5.3-flash` / max |
@@ -308,6 +308,8 @@ Routage mesuré (tous les sièges utilisent `max` selon le réglage du propriét
 | Finding Verifier | `glm-5.3` | max | la vérification contradictoire élimine 49,5 % des candidats (OpenAnt) ; le simple raisonnement à nouveau supprime 22,25 % de vrais positifs (Sifting the Noise) ; coût de max accepté : 28,67 points par revue |
 | ⛔ Interdit pour juger | `glm-5-turbo` | — | 3 % de faux OK ; seul modèle à avoir approuvé du code défectueux |
 
+Le tableau ci-dessus rapporte ce qui a été mesuré sur `glm-5.3`. Les réglages actifs en diffèrent par décision du propriétaire et ne sont pas mesurés : depuis le 2026-11-23, les dix sièges indiqués avec `glm-5.4` dans le tableau des rôles utilisent GLM-5.4, et depuis le 2026-09-22, les trois sièges vérificateurs utilisent `glm-5.3-flash`. Valeurs actuelles et statut : [docs/routing.md](docs/routing.md).
+
 Ne routez jamais un rôle vers `glm-5.2`, `glm-5.1`, `glm-5` ou `glm-4.5-air` : dans le Coding Plan, ce sont des **alias** qui répondent comme `glm-5.3` ou `glm-4.7` ; la « diversité des modèles » serait fictive.
 
 Réglez `max_tokens` sur **131072**, le plafond documenté, et jamais en dessous. La facturation porte sur les tokens générés, pas sur la limite autorisée ; une réponse tronquée ne peut pas porter de verdict.
@@ -317,7 +319,7 @@ Réglez `max_tokens` sur **131072**, le plafond documenté, et jamais en dessous
 Le modèle et le niveau de réflexion de chaque rôle sont déclarés au même endroit : le frontmatter de l'agent dans `agents/*.md`.
 
 ```yaml
-model: account:zai-individual-coding-plan/GLM-5.3
+model: account:zai-individual-coding-plan/GLM-5.4
 thoughtLevel: max
 ```
 

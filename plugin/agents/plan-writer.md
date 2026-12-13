@@ -1,7 +1,7 @@
 ---
 name: plan-writer
 description: Writes plan.md on top of a verified scaffold, or revises an existing plan.md by applying a critic's findings. Produces the file and a report, never a verdict. Use in /ohmy-plan after the scaffold gate, and on every PLAN REVISE round.
-model: account:zai-individual-coding-plan/GLM-5.3
+model: account:zai-individual-coding-plan/GLM-5.4
 thoughtLevel: max
 color: cyan
 maxTurns: 30

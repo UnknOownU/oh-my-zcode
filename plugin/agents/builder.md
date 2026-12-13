@@ -1,7 +1,7 @@
 ---
 name: builder
 description: Writes or fixes the code of an assigned area. Never validates its own work - it produces an artifact and a report, then hands off. Use when an implementation task must be carried out inside the oh-my-zcode pipeline (Builder -> Reviewer -> Verifier).
-model: account:zai-individual-coding-plan/GLM-5.3
+model: account:zai-individual-coding-plan/GLM-5.4
 thoughtLevel: max
 skills: evidence-gate
 color: cyan
