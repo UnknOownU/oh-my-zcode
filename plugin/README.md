@@ -243,13 +243,15 @@ The host reads hook declarations when ZCode starts. Install or update the plugin
 
 | Event and matcher | Effect |
 |---|---|
-| `SessionStart` (`startup`, `clear`, `compact`) | injects the pipeline doctrine |
+| `SessionStart` (`startup`, `clear`, `compact`) | injects the pipeline doctrine. The `fork` session start is deliberately not matched (owner decision): a forked session does not re-inject the doctrine. |
 | `PostToolUse` (`Bash`) | records executed evidence |
 | `PostToolUse` (web fetch/search matchers) | records fetched sources |
 | `PreToolUse` (`Bash`) | checks scope and starts proof capture |
 | `PreToolUse` (`Agent`, `Task`) | records delegated dispatches |
 | `Stop` | applies evidence, citation, and finding gates before a conclusion |
 | `PostToolUseFailure` (`Bash`) | records failed command evidence |
+
+From ZCode v3.17.1 on, the `scope` and `dispatch` hooks fail closed: they set `onError: "deny"`, so when such a hook itself fails (non-zero exit, timeout, or output the host cannot read), the host blocks the tool call instead of proceeding. The plugin declares no minimum host version; on a host older than v3.17.1 the field does not exist and this guarantee does not hold. The six recorder hooks — `proof_start`, `evidence`, `sources`, `session_start`, `stop` and `evidence_failure` — carry no `onError`: they keep the host default, and a failure of one of them blocks nothing.
 
 The launcher restores the executable bit with `chmod +x` for the selected POSIX binary when an official packager has stripped it. It only changes that local file mode; it does not download a replacement binary.
 

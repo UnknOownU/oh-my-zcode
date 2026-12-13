@@ -72,6 +72,8 @@ struct Hook {
     timeout_ms: u64,
     #[serde(rename = "async", skip_serializing_if = "Option::is_none")]
     asynchronous: Option<bool>,
+    #[serde(rename = "onError", skip_serializing_if = "Option::is_none")]
+    on_error: Option<String>,
 }
 
 pub(crate) fn bake(root: &Path, target: Target) -> Result<(Plugin, Vec<Entry>)> {

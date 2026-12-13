@@ -243,13 +243,15 @@ ZCode lit les déclarations des hooks au démarrage. Après installation ou mise
 
 | Événement et matcher | Effet |
 |---|---|
-| `SessionStart` (`startup`, `clear`, `compact`) | injecte la doctrine du pipeline |
+| `SessionStart` (`startup`, `clear`, `compact`) | injecte la doctrine du pipeline. Le démarrage de session `fork` n'est délibérément pas couvert (décision du propriétaire) : une session forkée ne réinjecte pas la doctrine. |
 | `PostToolUse` (`Bash`) | enregistre les preuves d'exécution |
 | `PostToolUse` (matchers de récupération/recherche Web) | enregistre les sources récupérées |
 | `PreToolUse` (`Bash`) | vérifie le scope et démarre la capture de preuve |
 | `PreToolUse` (`Agent`, `Task`) | enregistre les dispatches délégués |
 | `Stop` | applique les gates de preuve, de citation et de constat avant toute conclusion |
 | `PostToolUseFailure` (`Bash`) | enregistre les commandes échouées |
+
+À partir de ZCode v3.17.1, les hooks `scope` et `dispatch` échouent en mode fermé (*fail closed*) : ils déclarent `onError: "deny"`, si bien que lorsque l'un de ces hooks échoue lui-même (code de sortie non nul, dépassement de délai ou sortie illisible par l'hôte), l'hôte bloque l'appel d'outil au lieu de poursuivre. Le plugin ne déclare aucune version minimale d'hôte ; sur un hôte antérieur à v3.17.1, le champ n'existe pas et cette garantie ne s'applique pas. Les six hooks enregistreurs — `proof_start`, `evidence`, `sources`, `session_start`, `stop` et `evidence_failure` — ne portent pas d'`onError` : ils conservent le comportement par défaut de l'hôte, et la défaillance de l'un d'eux ne bloque rien.
 
 Si un empaqueteur officiel a supprimé le bit exécutable, le lanceur restaure `chmod +x` sur le binaire POSIX sélectionné. Il ne modifie que les permissions locales et ne télécharge aucun remplacement.
 

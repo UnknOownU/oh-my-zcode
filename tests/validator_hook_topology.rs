@@ -183,3 +183,36 @@ fn rejects_duplicate_group_binding() -> Result<(), Box<dyn std::error::Error>> {
     );
     Ok(())
 }
+
+#[test]
+fn rejects_security_hooks_without_fail_closed_on_error() -> Result<(), Box<dyn std::error::Error>> {
+    for pointer in ["/hooks/PreToolUse/0/hooks/0", "/hooks/PreToolUse/1/hooks/0"] {
+        for replacement in [None, Some("allow")] {
+            let temp = fixture()?;
+            mutate_hooks(temp.path(), |document| {
+                let hook = document
+                    .pointer_mut(pointer)
+                    .and_then(Value::as_object_mut)
+                    .expect("security hook");
+                match replacement {
+                    None => {
+                        hook.remove("onError");
+                    }
+                    Some(value) => {
+                        hook.insert("onError".to_owned(), Value::String(value.to_owned()));
+                    }
+                }
+            })?;
+            let report = validate(temp.path(), false)?;
+            assert!(
+                !report.is_valid(),
+                "{pointer}, onError={replacement:?} was accepted"
+            );
+            assert!(
+                report.errors.iter().any(|error| error.contains("onError")),
+                "{pointer}, onError={replacement:?} error must mention onError: {report}"
+            );
+        }
+    }
+    Ok(())
+}

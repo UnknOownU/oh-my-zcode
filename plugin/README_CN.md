@@ -186,13 +186,15 @@ builder 实现，reviewer 在新上下文中评审，verifier 执行决定性命
 
 | 事件和匹配器 | 作用 |
 |---|---|
-| `SessionStart`（`startup`、`clear`、`compact`） | 注入流水线原则 |
+| `SessionStart`（`startup`、`clear`、`compact`） | 注入流水线原则。`fork` 会话启动被刻意排除在匹配范围之外（维护者决定）：分叉会话不会重复注入原则。 |
 | `PostToolUse`（`Bash`） | 记录已执行的证据 |
 | `PostToolUse`（web fetch/search 匹配器） | 记录已抓取的来源 |
 | `PreToolUse`（`Bash`） | 检查 scope 并开始 proof 捕获 |
 | `PreToolUse`（`Agent`、`Task`） | 记录委派 dispatch |
 | `Stop` | 在结论前应用 evidence、citation 和 finding 门控 |
 | `PostToolUseFailure`（`Bash`） | 记录失败命令证据 |
+
+从 ZCode v3.17.1 起，`scope` 和 `dispatch` 两个 hook 采用 fail-closed 策略：它们设置了 `onError: "deny"`，因此当这类 hook 自身失败（非零退出、超时或主机无法读取的输出）时，主机会阻止工具调用而不是继续执行。插件不声明最低主机版本；在低于 v3.17.1 的主机上该字段不存在，这一保证不成立。六个记录类 hook——`proof_start`、`evidence`、`sources`、`session_start`、`stop` 和 `evidence_failure`——不携带 `onError`：它们沿用主机默认行为，其中任何一个失败都不会阻止任何操作。
 
 如果官方打包器丢失执行位，启动器会对选中的 POSIX 二进制执行 `chmod +x`。它只改变本地文件权限，不会下载替代二进制。
 
